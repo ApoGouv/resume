@@ -3,7 +3,10 @@ import '@/Components/Tools/Tools.css';
 type ToolsType = {
   isHidden: boolean;
   sectionTitle: string;
-  entries: string[];
+  entries: (string | {
+    category: string;
+    skills: string[];
+  })[];
 };
 
 export type ToolsProp = {
@@ -21,9 +24,18 @@ function Tools({ toolsData }: ToolsProp) {
       </h2>
       {/* <div className="tools__entries">{toolsData.entries.join(', ')}</div> */}
       <ul className="tools__entries">
-        {toolsData.entries.map((tool, index) => (
+        {toolsData.entries.map((entry, index) => (
           <li key={`tool-${index}`} className="tools__entry">
-            {tool}
+            {typeof entry === 'string' ? (
+              entry
+            ) : (
+              <>
+                <strong className="tools__category">
+                  {entry.category}:
+                </strong>{' '}
+                {entry.skills.join(' · ')}
+              </>
+            )}
           </li>
         ))}
       </ul>

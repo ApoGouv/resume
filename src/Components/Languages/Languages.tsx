@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { HIDE_UNLESS_EXPANDED } from '@/constants';
 import '@/Components/Languages/Languages.css';
 
 type LanguageEntryType = {
@@ -6,6 +7,7 @@ type LanguageEntryType = {
   language: string;
   rating: number;
   info: string;
+  onlyOnExpanded?: boolean;
 };
 
 type LanguagesType = {
@@ -36,9 +38,15 @@ function Languages({ languagesData }: LanguagesProp) {
       </h2>
       <ul className="languages__list">
         {filteredLanguages.map((language, index) => {
+          const className = [
+            'languages__list-item',
+            'languages__entry',
+            language.onlyOnExpanded ? HIDE_UNLESS_EXPANDED: '',
+          ].filter(Boolean).join(' ');
+
           return (
             <li
-              className="languages__list-item languages__entry"
+              className={className}
               key={`lang-${language.language}-${index}`}
             >
               <div className="languages__entry-detail">

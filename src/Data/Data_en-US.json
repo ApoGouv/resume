@@ -2,9 +2,9 @@
   "htmlLang": "en",
   "profile": {
     "name": "Apostolos Gouvalas",
-    "role": "Full-stack Web Developer",
+    "role": "Full-stack PHP Developer",
     "overallExperienceStartDate": "2017-08-01",
-    "bio": "With over {{__YEARS_OF_EXPERIENCE__}} years of experience in PHP, SQL, JavaScript, and other languages, I specialize in creating efficient solutions and tackling complex challenges with a keen eye for detail.",
+    "bio": "PHP / Full-stack Web Developer with {{__YEARS_OF_EXPERIENCE__}} years of professional experience in e-commerce, web applications, integrations, and custom development. Experienced with PHP, SQL, JavaScript, APIs, and e-commerce platforms, with a focus on practical solutions and extending existing systems.",
     "showBio": true,
     "contact": [
       {
@@ -112,11 +112,10 @@
                   "technologies": ["PrestaShop", "PHP", "JavaScript", "CSS"],
                   "showResponsibilities": true,
                   "responsibilities": [
-                    "Optimized store integration with SoftOne (merchant program), enhancing overall functionality.",
-                    "Developed Quick Cart feature using Ajax, allowing real-time inventory control, auto-save for incomplete orders, and an intuitive user experience. The appearance was based on a mockup design provided by the company.",
-                    "Created processes to meet various company requirements.",
-                    "Created XML product list generation tool with flexible options for category exceptions, product codes, and manufacturer selection.",
-                    "As part of the project, developed other company sites: amila.gr, escapesummer.gr, and total-gym.gr."
+                    "Developed and maintained the PrestaShop integration with SoftOne.",
+                    "Developed a Quick Cart feature using Ajax, including real-time inventory checks and automatic saving of incomplete orders.",
+                    "Developed an XML product-list generation tool with configurable category, product-code, and manufacturer filters.",
+                    "Developed additional company websites, including amila.gr, escapesummer.gr, and total-gym.gr."
                   ]
                 },
                 {
@@ -132,11 +131,11 @@
                   ],
                   "showResponsibilities": true,
                   "responsibilities": [
-                    "Integrated the store with their commercial program (SoftOne), using the Lumen microframework.",
-                    "Developed an automated product image downloader that converts images to .webp format for improved site performance.",
-                    "Developed a process to download the PDF catalog and display it in a flipbook.",
-                    "Developed a process for calculating and presenting order volumetrics with Ajax for each product addition/removal from the cart.",
-                    "Developed of a module for scanning the barcode of a product with the mobile camera and then being able to view the product page or add it to the cart. Vue was used for the appearance and management of the application and the QuaggaJS library was used for scanning."
+                    "Integrated the OpenCart store with SoftOne using Lumen.",
+                    "Developed an automated product-image downloader with WebP conversion for improved performance.",
+                    "Developed a process for downloading and presenting the company's PDF catalogue in a flipbook.",
+                    "Implemented Ajax-based order-volume calculations as products were added to or removed from the cart.",
+                    "Developed a mobile barcode-scanning feature using Vue.js and QuaggaJS, allowing users to view products or add them to the cart."
                   ]
                 },
                 {
@@ -144,9 +143,9 @@
                   "technologies": ["PHP", "JavaScript", "reCaptcha"],
                   "showResponsibilities": true,
                   "responsibilities": [
-                    "Refactored legacy code from PHP 5.6 to PHP 7.4, improving system performance and compatibility.",
-                    "Replaced outdated image-based Captcha with Google reCaptcha for enhanced security and user experience. Implemented with my own abstract class encapsulating the reCaptcha logic for reuse across various forms on the site.",
-                    "Replaced Flash elements with modern HTML5 and JavaScript solutions for improved accessibility and performance."
+                    "Refactored legacy PHP 5.6 code for PHP 7.4 compatibility and improved maintainability.",
+                    "Replaced an image-based CAPTCHA with Google reCAPTCHA using a reusable PHP abstraction.",
+                    "Replaced Flash elements with HTML5 and JavaScript solutions."
                   ]
                 },
                 {
@@ -162,10 +161,10 @@
                   ],
                   "showResponsibilities": true,
                   "responsibilities": [
-                    "Built a solution to read and import product data from supplier files. Imported products into CS-Cart and harvested detailed data (SKU, images, description, features) via Icecat API calls. Created a process to select the cheapest supplier with stock for products offered by multiple suppliers.",
-                    "Built websites and e-shops using ready-made templates, adapting them to meet customer requirements.",
-                    "Developed plugins for OpenCart and WordPress to meet various customer requirements.",
-                    "Cleaned websites, mainly WordPress, after hacks."
+                    "Developed a supplier-product import process for CS-Cart, processing supplier data and enriching products through Icecat API calls, including selection of the cheapest supplier with available stock.",
+                    "Built and customized e-commerce and CMS websites according to client requirements.",
+                    "Developed custom OpenCart and WordPress plugins and integrations.",
+                    "Cleaned and recovered websites, mainly WordPress, following security incidents."
                   ]
                 },
                 {
@@ -180,18 +179,20 @@
                   ],
                   "showResponsibilities": true,
                   "responsibilities": [
-                    "Created a module for the presentation, search, and import of books from Biblionet into the company's bookstore (OpenCart).",
-                    "Developed plugins for WHMCS, such as an evaluation form for different departments and a GDPR agreement management tool for the company and reseller customers.",
-                    "Developed plugins for Joomla, such as displaying forum threads according to the category and displaying books based on the current category.",
-                    "Developed plugins for WordPress, such as staff management and display."
+                    "Developed an OpenCart module for searching and importing books from Biblionet into the company's bookstore.",
+                    "Developed custom WHMCS plugins, including departmental evaluation and GDPR agreement management tools.",
+                    "Developed Joomla extensions for integrating and displaying forum and bookstore content.",
+                    "Developed WordPress plugins, including staff management and display functionality."
                   ]
                 }
               ]
             },
             "description": [
-              "Develop and maintain e-commerce platforms (e.g., OpenCart, CS-Cart, PrestaShop), implementing custom features, and integrating data from APIs -like ERP systems (SoftOne), Biblionet, Icecat- to streamline operations, leveraging Laravel for efficient data handling.",
-              "Customize and extend CMS-based websites (e.g., WordPress, Joomla) to meet diverse client needs, handling custom theme modifications, plugins development, performance optimizations, and accessibility compliance with WCAG 2.0.",
-              "Manage data migrations and integrations, including platform transitions (Joomla to WordPress, PhpBB to vBulletin) and automation processes for supplier data imports."
+              "Develop and maintain PHP-based e-commerce platforms and web applications using OpenCart, PrestaShop, CS-Cart, Lumen, and custom PHP solutions.",
+              "Develop custom modules, plugins, integrations, APIs, and data-processing solutions connecting e-commerce platforms with ERP systems, supplier feeds, and external services.",
+              "Automate product-data imports and transformations from supplier files and external APIs, including product, pricing, stock, and catalogue data.",
+              "Maintain and modernize applications through PHP upgrades, legacy-code refactoring, migrations, performance improvements, and security-related maintenance.",
+              "Analyze systems and business requirements and implement practical solutions across backend, frontend, databases, integrations, and deployment."
             ],
             "showDescription": true
           }
@@ -222,7 +223,7 @@
             "role": "Junior Front-end Web Developer",
             "showRole": false,
             "description": [
-              "Converted PSD/AI mockups into responsive, pixel-perfect HTML/CSS or WordPress themes, ensuring optimal cross-device/browser performance."
+              "Converted PSD/AI mockups into responsive HTML/CSS or WordPress themes, optimized for cross-device/browser compatibility."
             ],
             "showDescription": true
           }
@@ -253,7 +254,7 @@
             "role": "Web Developer",
             "showRole": false,
             "description": [
-              "Built and optimized websites, through integrations and custom solutions."
+              "Developed and maintained websites and e-commerce solutions with custom functionality, integrations, and optimizations."
             ],
             "showDescription": true
           }
@@ -317,7 +318,7 @@
             "role": "Front-end Web Developer",
             "showRole": false,
             "description": [
-              "Development of user interfaces for applications to visualize results from the 2014 Italian European Parliament Elections and display historical election data. Transformed graphic mockups into responsive web pages using HTML, CSS, and jQuery."
+              "Developed responsive web interfaces visualizing 2014 Italian European Parliament election results and historical data using HTML, CSS, and jQuery."
             ],
             "showDescription": true
           }
@@ -376,8 +377,8 @@
       },
       {
         "type": "Undergraduate",
-        "degree": "Digital Systems Degree, majoring in \"Communication and Network Systems\"",
-        "school": "University of Piraeus - Department of Digital Systems (Piraeus, Athens, Greece)",
+        "degree": "BSc in Digital Systems, major: Communication & Network Systems",
+        "school": "University of Piraeus, Department of Digital Systems",
         "score": null,
         "isHidden": false,
         "duration": {
@@ -411,9 +412,9 @@
         "truncateTechnologies": false,
         "showDesc": true,
         "desc": [
-          "Built a resume app using modern web technologies such as Vite, React, and TypeScript.",
-          "Focused on building a responsive, dynamic design with custom CSS to showcase my professional experience and skills.",
-          "Integrated various features like print, PDF download, and an interactive 'expanded view' for displaying additional work and personal project details."
+          "Developed a responsive resume application using React, TypeScript, and Vite.",
+          "Implemented JSON-based data and localized CV content with expandable experience and project details.",
+          "Automated resume screenshot and PDF generation with Playwright."
         ],
         "link": "https://apogouv.github.io/resume/",
         "isHidden": false
@@ -424,9 +425,9 @@
         "truncateTechnologies": false,
         "showDesc": true,
         "desc": [
-          "Developed a word validation and anagram finder tool for Scrabble using Vue.js, TypeScript, and Tailwind.",
-          "Implemented IndexedDB to store and retrieve word lists for efficient searching.",
-          "Used Python for data preprocessing to prepare word lists and improve search performance."
+          "Developed a Scrabble word validation and anagram finder using Vue.js and TypeScript.",
+          "Implemented IndexedDB for local word-list storage and efficient searching.",
+          "Used Python for word-list preprocessing."
         ],
         "link": "https://apogouv.github.io/scrabble-word-finder/",
         "isHidden": false
@@ -447,11 +448,9 @@
         "truncateTechnologies": true,
         "showDesc": true,
         "desc": [
-          "Developed an interactive web analytics dashboard integrating Google Analytics API.",
-          "Implemented Google OAuth for secure user authentication and access to analytics data.",
-          "Built real-time* active user tracking using Socket.io, React, and Google Real Time API.",
-          "Designed a user-friendly UI with MaterializeCSS and Redux for state management.",
-          "Set up a Node.js and Express.js backend with MongoDB for session management and data persistence."
+          "Developed a web analytics dashboard integrating the Google Analytics API and Google OAuth.",
+          "Implemented real-time active-user tracking using Socket.io and the Google Real Time API.",
+          "Built the application using React, Redux, Node.js, Express.js, and MongoDB."
         ],
         "link": "https://github.com/ApoGouv/itralytics",
         "isHidden": false
@@ -476,9 +475,10 @@
         "displayType": "subsOnly",
         "subs": [
           {
-            "isHidden": false,
+            "isHidden": true,
             "name": "Java Masterclass (in progress)",
             "link": "https://www.udemy.com/course/java-the-complete-java-developer-course",
+            "linkTitle": "Java Masterclass 2025: 130+ Hours of Expert Lessons",
             "issuedOn": "2025-02-04"
           },
           {
@@ -491,7 +491,6 @@
             "isHidden": false,
             "name": "Build a Social Network from Scratch: JavaScript PHP + MySQL",
             "link": "https://www.udemy.com/certificate/UC-SGPZFM5Y/",
-            "linkTitle": "Java Masterclass 2025: 130+ Hours of Expert Lessons",
             "issuedOn": "2019-01-01"
           },
           {
@@ -507,7 +506,7 @@
             "issuedOn": "2017-09-30"
           },
           {
-            "isHidden": false,
+            "isHidden": true,
             "name": "The Complete JavaScript Course: Build a Real-World Project",
             "link": "https://www.udemy.com/certificate/UC-S8V09Y16/",
             "issuedOn": "2017-09-11"
@@ -555,14 +554,32 @@
         "isHidden": false,
         "language": "Spanish",
         "rating": 1,
-        "info": "A2 in progress"
+        "info": "A2 in progress",
+        "onlyOnExpanded": true
       }
     ]
   },
   "tools": {
     "isHidden": false,
-    "sectionTitle": "SOFTWARE & TOOLS",
-    "entries": ["VS Code", "Git", "Linux", "Windows", "Postman",  "DBeaver", "cPanel", "+more"]
+    "sectionTitle": "TECHNICAL SKILLS",
+    "entries": [
+      {
+        "category": "Backend",
+        "skills": ["PHP", "SQL / MySQL", "Lumen", "Laravel"]
+      },
+      {
+        "category": "E-commerce / CMS",
+        "skills": ["OpenCart", "PrestaShop", "CS-Cart", "WordPress", "Joomla", "WHMCS"]
+      },
+      {
+        "category": "Frontend",
+        "skills": ["JavaScript", "TypeScript", "Vue.js", "React", "HTML", "CSS"]
+      },
+      {
+        "category": "APIs / Tools",
+        "skills": ["REST APIs", "XML", "CSV", "JSON", "Git", "Linux", "Postman", "DBeaver", "cPanel"]
+      }
+    ]
   },
   "interests": {
     "isHidden": false,

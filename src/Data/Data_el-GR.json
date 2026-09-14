@@ -2,9 +2,9 @@
   "htmlLang": "el",
   "profile": {
     "name": "Απόστολος Γουβάλας",
-    "role": "Full-stack Web Developer",
+    "role": "Full-stack PHP Developer",
     "overallExperienceStartDate": "2017-08-01",
-    "bio": "Με {{__YEARS_OF_EXPERIENCE__}} και πλέον χρόνια εμπειρίας σε PHP, SQL, JavaScript και άλλες γλώσσες, εξειδικεύομαι στη δημιουργία αποδοτικών λύσεων και στην επίλυση σύνθετων προβλημάτων με ιδιαίτερη προσοχή στη λεπτομέρεια.",
+    "bio": "Full-stack PHP Developer με {{__YEARS_OF_EXPERIENCE__}} χρόνια επαγγελματικής εμπειρίας σε ηλεκτρονικό εμπόριο, web εφαρμογές, integrations και custom development. Εμπειρία σε PHP, SQL, JavaScript, APIs και πλατφόρμες e-commerce, με έμφαση σε πρακτικές λύσεις και την επέκταση υφιστάμενων συστημάτων.",
     "showBio": true,
     "contact": [
       {
@@ -189,9 +189,11 @@
               ]
             },
             "description": [
-              "Ανάπτυξη και συντήρηση ηλεκτρονικών καταστημάτων (OpenCart, CS-Cart, PrestaShop, κ.ά.), υλοποίηση εξατομικευμένων χαρακτηριστικών και ενσωμάτωση δεδομένων από APIs -όπως ERP συστήματα (SoftOne), Biblionet, Icecat- για τη βελτίωση των διαδικασιών, χρησιμοποιώντας Laravel για αποδοτική διαχείριση δεδομένων.",
-              "Προσαρμογή και επέκταση CMS ιστοσελίδων (WordPress, Joomla, κ.ά.) για τις εκάστοτε ανάγκες των πελατών, με τροποποιήσεις θεμάτων, ανάπτυξη plugin, βελτιστοποίηση απόδοσης, καθώς και εργασίες συμμόρφωσης με το πρότυπο προσβασιμότητας WCAG 2.0.",
-              "Διαχείριση μεταφορών δεδομένων και ενσωματώσεων, περιλαμβάνοντας μεταβάσεις πλατφορμών (Joomla σε WordPress, PhpBB σε vBulletin) και αυτοματοποίηση διαδικασιών για εισαγωγές δεδομένων προμηθευτών."
+              "Ανάπτυξη και συντήρηση PHP-based e-commerce πλατφορμών και web εφαρμογών με OpenCart, PrestaShop, CS-Cart, Lumen και custom PHP λύσεις.",
+              "Ανάπτυξη custom modules, plugins, integrations και APIs για σύνδεση e-commerce πλατφορμών με ERP, feeds προμηθευτών και εξωτερικές υπηρεσίες.",
+              "Υλοποίηση αυτοματοποιημένων εισαγωγών και μετασχηματισμών δεδομένων προϊόντων από αρχεία προμηθευτών και APIs, όπως προϊόντα, τιμές και διαθεσιμότητα.",
+              "Συντήρηση και εκσυγχρονισμός εφαρμογών μέσω αναβαθμίσεων PHP, legacy-code refactoring, migrations, βελτιστοποιήσεων και εργασιών ασφάλειας.",
+              "Ανάλυση υφιστάμενων συστημάτων και απαιτήσεων και υλοποίηση λύσεων σε backend, frontend, βάσεις δεδομένων και integrations."
             ],
             "showDescription": true
           }
@@ -222,7 +224,7 @@
             "role": "Junior Front-end Web Developer",
             "showRole": false,
             "description": [
-              "Μετατροπή σχεδίων mockup από PSD ή AI σε έγκυρη HTML και CSS ή σε θέματα WordPress."
+              "Μετατροπή PSD/AI mockups σε responsive HTML/CSS ή WordPress themes, με υποστήριξη διαφορετικών συσκευών και browsers."
             ],
             "showDescription": true
           }
@@ -253,7 +255,7 @@
             "role": "Web Developer",
             "showRole": false,
             "description": [
-              "Δημιουργία και βελτιστοποίηση ιστοσελίδων, μέσω ενσωματώσεων και προσαρμοσμένων λύσεων."
+              "Ανάπτυξη και συντήρηση ιστοσελίδων και e-commerce λύσεων με custom λειτουργικότητα, integrations και βελτιστοποιήσεις."
             ],
             "showDescription": true
           }
@@ -317,7 +319,7 @@
             "role": "Front-end Web Developer",
             "showRole": false,
             "description": [
-              "Ανάπτυξη διεπαφών χρήστη με βάση τα παρεχόμενα γραφικά mockup, για εφαρμογές οπτικοποίησης των αποτελεσμάτων των Ευρωεκλογών 2014 της Ιταλίας και εμφάνισης ιστορικών εκλογικών δεδομένων, χρησιμοποιώντας HTML, CSS και jQuery."
+              "Ανάπτυξη responsive web interfaces για οπτικοποίηση των αποτελεσμάτων των Ευρωεκλογών 2014 της Ιταλίας και ιστορικών δεδομένων, με HTML, CSS και jQuery."
             ],
             "showDescription": true
           }
@@ -364,7 +366,7 @@
     "entries": [
       {
         "type": "Master of Science",
-        "degree": "MSs in Mobile and Web Computing",
+        "degree": "MSc in Mobile and Web Computing",
         "school": "Διεθνές Πανεπιστήμιο της Ελλάδος (Θεσσαλονίκη, Ελλάδα)",
         "score": "Με μνεία",
         "isHidden": false,
@@ -377,7 +379,7 @@
       {
         "type": "Προπτυχιακό",
         "degree": "Πτυχίο Ψηφιακών Συστημάτων, κατεύθυνση \"Συστήματα επικοινωνιών και δικτύων\"",
-        "school": "Πανεπιστήμιο Πειραιά - Τμήμα Ψηφιακών Συστημάτων (Πειραιάς, Ελλάδα)",
+        "school": "Πανεπιστήμιο Πειραιώς, Τμήμα Ψηφιακών Συστημάτων",
         "score": null,
         "isHidden": false,
         "duration": {
@@ -411,9 +413,9 @@
         "truncateTechnologies": false,
         "showDesc": true,
         "desc": [
-          "Δημιουργία μιας εφαρμογής βιογραφικού με τη χρήση σύγχρονων τεχνολογιών ιστού όπως Vite, React και TypeScript.",
-          "Εστίαση στη δημιουργία ενός responsive και δυναμικού σχεδίου με custom CSS για να προβληθούν οι επαγγελματικές μου εμπειρίες και δεξιότητες.",
-          "Ενσωμάτωση διάφορων χαρακτηριστικών όπως εκτύπωση, λήψη PDF και δυνατότητα 'expanded view' για εμφάνιση επιπλέον λεπτομερειών για τα εταιρικά και προσωπικά έργα."
+          "Ανάπτυξη responsive εφαρμογής βιογραφικού με React, TypeScript και Vite.",
+          "Υλοποίηση JSON-based δεδομένων και localized περιεχομένου CV, με δυνατότητα expandable προβολής επιπλέον λεπτομερειών για εμπειρία και projects.",
+          "Αυτοματοποίηση της λήψης screenshots και δημιουργίας PDF του βιογραφικού με Playwright"
         ],
         "link": "https://apogouv.github.io/resume/",
         "isHidden": false
@@ -424,9 +426,9 @@
         "truncateTechnologies": false,
         "showDesc": true,
         "desc": [
-          "Ανάπτυξη εφαρμογής επικύρωσης λέξεων και εύρεσης αναγραμματισμών για το Scrabble με τη χρήση Vue.js, TypeScript και Tailwind.",
-          "Χρήση IndexedDB για αποθήκευση και ανάκτηση λιστών λέξεων για αποδοτική αναζήτηση.",
-          "Χρήση Python για προετοιμασία δεδομένων και βελτίωση της απόδοσης της αναζήτησης."
+          "Ανάπτυξη εφαρμογής επικύρωσης λέξεων και εύρεσης αναγραμματισμών για Scrabble με Vue.js και TypeScript.",
+          "Υλοποίηση IndexedDB για τοπική αποθήκευση λιστών λέξεων και αποδοτική αναζήτηση.",
+          "Χρήση Python για προεπεξεργασία των λιστών λέξεων."
         ],
         "link": "https://apogouv.github.io/scrabble-word-finder/",
         "isHidden": false
@@ -447,11 +449,9 @@
         "truncateTechnologies": true,
         "showDesc": true,
         "desc": [
-          "Ανάπτυξη διαδραστικού πίνακα ελέγχου ανάλυσης δεδομένων με ενσωμάτωση του Google Analytics API.",
-          "Υλοποίηση αυθεντικοποίησης χρηστών μέσω Google OAuth για ασφαλή πρόσβαση στα δεδομένα.",
-          "Κατασκευή συστήματος σχεδόν πραγματικού χρόνου* για παρακολούθηση ενεργών χρηστών με χρήση Socket.io, React και Google Real Time API.",
-          "Σχεδιασμός φιλικού προς τον χρήστη UI με MaterializeCSS και οργάνωση και διαχείριση δεδομένων εφαρμογής μέσω Redux.",
-          "Υλοποίηση backend με Node.js και Express.js, και χρήση MongoDB για διαχείριση συνεδριών και αποθήκευση δεδομένων."
+          "Ανάπτυξη web analytics dashboard με ενσωμάτωση του Google Analytics API και Google OAuth.",
+          "Υλοποίηση παρακολούθησης ενεργών χρηστών σχεδόν σε πραγματικό χρόνο με Socket.io και Google Real Time API.",
+          "Υλοποίηση της εφαρμογής με React, Redux, Node.js, Express.js και MongoDB."
         ],
         "link": "https://github.com/ApoGouv/itralytics",
         "isHidden": false
@@ -476,7 +476,7 @@
         "displayType": "subsOnly",
         "subs": [
           {
-            "isHidden": false,
+            "isHidden": true,
             "name": "Java Masterclass (σε εξέλιξη)",
             "link": "https://www.udemy.com/course/java-the-complete-java-developer-course",
             "linkTitle": "Java Masterclass 2025: 130+ Hours of Expert Lessons",
@@ -507,7 +507,7 @@
             "issuedOn": "2017-09-30"
           },
           {
-            "isHidden": false,
+            "isHidden": true,
             "name": "The Complete JavaScript Course: Build a Real-World Project",
             "link": "https://www.udemy.com/certificate/UC-S8V09Y16/",
             "issuedOn": "2017-09-11"
@@ -555,14 +555,32 @@
         "isHidden": false,
         "language": "Ισπανικά",
         "rating": 1,
-        "info": "A2 σε εξέλιξη"
+        "info": "A2 σε εξέλιξη",
+        "onlyOnExpanded": true
       }
     ]
   },
   "tools": {
     "isHidden": false,
-    "sectionTitle": "ΛΟΓΙΣΜΙΚΑ & ΕΡΓΑΛΕΙΑ",
-    "entries": ["VS Code", "Git", "Linux", "Windows", "Postman",  "DBeaver", "cPanel", "κ.ά."]
+    "sectionTitle": "ΤΕΧΝΙΚΕΣ ΔΕΞΙΟΤΗΤΕΣ",
+    "entries": [
+      {
+        "category": "Backend",
+        "skills": ["PHP", "SQL / MySQL", "Lumen", "Laravel"]
+      },
+      {
+        "category": "E-commerce / CMS",
+        "skills": ["OpenCart", "PrestaShop", "CS-Cart", "WordPress", "Joomla", "WHMCS"]
+      },
+      {
+        "category": "Frontend",
+        "skills": ["JavaScript", "TypeScript", "Vue.js", "React", "HTML", "CSS"]
+      },
+      {
+        "category": "APIs / Tools",
+        "skills": ["REST APIs", "XML", "CSV", "JSON", "Git", "Linux", "Postman", "DBeaver", "cPanel"]
+      }
+    ]
   },
   "interests": {
     "isHidden": false,

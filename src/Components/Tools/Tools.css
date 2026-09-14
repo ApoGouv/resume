@@ -8,23 +8,16 @@
 }
 
 .tools__entries {
-  color: var(--color-red);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
 .tools__entry {
-  background-color: var(--resume-bg-color-alt, #f7f9fb);
-  padding: 0.25rem 0.375rem;
-  border-radius: 0.25rem;
-  font-size: 0.85rem;
-  white-space: nowrap;
+  margin-bottom: 0.35rem;
+  line-height: 1.35;
 }
 
-.resume__left .tools__entry {
-  background: var(--resume-bg-color, #ffffff);
+.tools__category {
+  font-weight: 600;
 }
