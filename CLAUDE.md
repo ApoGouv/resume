@@ -1,0 +1,149 @@
+# CLAUDE.md
+
+## Mandatory rules
+
+- Before implementing a change, inspect the relevant current source code. Do not assume that this file,
+  the README or previous reports are current; where they disagree with the code, the code is authoritative.
+- Preserve existing application functionality unless a change is explicitly approved.
+- Keep changes focused and independently reviewable; no unrelated refactoring or drive-by fixes.
+- Never stage, commit, push, pull, switch branches, reset, rebase or otherwise modify Git history.
+  The owner reviews, stages and commits all changes.
+- Never deploy or run deployment scripts (`npm run deploy`, `npm run predeploy`, `gh-pages`) without explicit authorization.
+- Do not modify production or deployment configuration (`vite.config.ts` base/build output, deploy scripts,
+  `package.json` scripts) as part of unrelated tasks.
+- Do not overwrite or revert existing user changes, including uncommitted ones. Check `git status` before editing.
+- Run appropriate validation after implementation (see "Validation").
+- Report precisely which files changed and which commands were executed.
+- Never claim tests, lint or builds passed unless they were actually executed in this session.
+- In findings and reports, distinguish **verified** facts, **potential** issues needing investigation, and **recommendations**.
+- For dependency upgrades, read release notes / migration guides and security advisories; do not rely only on
+  `npm update`, `npm audit fix` or similar automated commands. Upgrade incrementally, one logical group at a time.
+- For every relevant `npm audit` finding, assess:
+  - the affected package and its dependency path;
+  - the vulnerable version range;
+  - the available fixed version;
+  - whether the vulnerable code is included in the production application;
+  - the actual application exposure and practical risk.
+
+  Do not equate every development-dependency vulnerability with a production security vulnerability.
+
+## Project overview
+
+Bilingual single-page resume (Greek `el-GR` is the default, English `en-US`), React 19 + TypeScript + Vite,
+hosted on GitHub Pages at `https://apogouv.github.io/resume/`. The default layout fits one A4 page;
+"Expanded View" reveals extra content online only. PDF and PNG versions are generated with Playwright
+and served as static files.
+
+Check `docs/` for any `*-roadmap.md` files when planning or starting work. These files contain optional,
+potentially local-only development plans and should be treated as planning context, not as implemented
+functionality or permanent project requirements.
+
+## Stack (current)
+
+- React 19, react-router-dom 7 using `HashRouter` (GitHub Pages has no SPA fallback)
+- TypeScript (strict), Vite 6, `@vitejs/plugin-react`, `vite-plugin-svgr` (`*.svg?react` imports)
+- Plain CSS per component + PostCSS (`postcss-preset-env` stage 0, combine-duplicated-selectors,
+  sort-media-queries, autoprefixer) — see `postcss.config.cjs`
+- react-icons, country-flag-icons, `@fontsource/lato` (self-hosted font)
+- Playwright + Chromium for PDF/PNG generation; sharp for a manual image script
+- jsPDF + DOMPurify for the dev-only LetterDraft page
+- ESLint 9 flat config (`eslint.config.js`), Prettier (`.prettierrc.cjs`)
+
+## Repository layout
+
+- `index.html` — HTML shell (no static meta tags at present)
+- `src/index.tsx` — entry: `ThemeProvider` > `HashRouter` > `ResumePage`; Lato font imports; dev-only web-vitals logging
+- `src/Pages/ResumePage/` — routes (`/`, `/en`, dev-only `letter-draft`, `en/letter-draft`, `*` → 404) and
+  SEO tags rendered in JSX (hoisted to `<head>` by React 19)
+- `src/Pages/Error404Page/`, `src/Pages/LetterDraftPage/` (dev-only cover-letter drafter)
+- `src/Components/<Name>/<Name>.tsx` + `<Name>.css` — one folder per resume section; `Resume.tsx` composes them
+- `src/Context/` — `ThemeContext`: `appLocale`, `darkMode`, `expandedView`, persisted in `localStorage`
+- `src/Hooks/` — context accessors (`useLocale`, `useDarkMode`, `useExpandedView`) and browser hooks
+  (`usePrintStatus`, `useMediaQuery`, `useBodyClassManager`, `useVersion`)
+- `src/Data/Data_el-GR.json`, `src/Data/Data_en-US.json` — all resume content
+- `src/Utils/` — `dates.ts`, `strings.ts`, `isEmpty.ts`, `iconsLibrary.tsx`, and `generatePDF.js`
+  (a Node script, not application code)
+- `src/constants.ts` — locales, base URL, production host, placeholders, shared class names
+- `public/` — static assets; `public/img/*.png` and all `*.pdf` are generated and gitignored
+- `util-scripts/optimizeImages.cjs` — manual sharp image optimizer (no npm script):
+  `node util-scripts/optimizeImages.cjs <dir|file> [width] [height] [format]`
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Vite dev server — `http://localhost:5173/resume/` |
+| `npm run lint` | ESLint, `--max-warnings 0` |
+| `npx tsc -p tsconfig.app.json --noEmit` | Type-check without build artefacts |
+| `npm run build` | `tsc -b && vite build` → `dist/` |
+| `npm run preview` | Serve the production build |
+| `npm run dev:gen-pdfs` | Start Vite on :3333 and generate PNG + PDFs into `public/img`, `public/pdf` |
+| `npm run gen-pdfs` | Same, against an already-running dev server on :5173 |
+| `npm run deploy` / `predeploy` | **Owner only — do not run** |
+
+The dev-only LetterDraft page is at `http://localhost:5173/resume/#/en/letter-draft`.
+
+## Conventions (existing)
+
+- Function components with default exports; section prop types exported as `<Name>Props` and composed in `Resume.tsx`.
+- Import through the `@/` alias (maps to `src/`).
+- Component CSS is co-located and imported by its component.
+- Global modes are body classes `dark-mode`, `expanded-view`, `printing-mode`, managed only by `useBodyClassManager`.
+- Content shown only in Expanded View uses the `HIDE_UNLESS_EXPANDED` class constant (`only-on-expanded`).
+- Use the existing locale constants (`EL_LOCALE`, `EN_LOCALE`, `DEFAULT_LOCALE`) where applicable rather than
+  duplicating locale identifiers as string literals.
+- Respect the Vite base `/resume/`: build URLs from `APP_BASE_URL` / `import.meta.env.BASE_URL`.
+- Prettier: single quotes, semicolons, 2-space indent, `trailingComma: "es5"` (no format script exists).
+- `data-rs-id`, `data-rs-name`, `data-rs-locale` attributes are hooks used by `generatePDF.js`; do not rename or remove them.
+
+## Multilingual data
+
+- Content changes must be made in **both** JSON files, keeping identical structure and entry order
+  (entries correspond by position; the two files currently have matching shapes).
+- Visibility is data-driven: `isHidden`, `showBio`, `showDesc`, `showLink`, `showRole`, `showResponsibilities`,
+  `onlyOnExpanded`, `displayAsSection`, `truncateTechnologies`, `image.showImage`. Prefer flags over deleting entries.
+- `{{__YEARS_OF_EXPERIENCE__}}` in `profile.bio` is replaced at runtime from `profile.overallExperienceStartDate`.
+- Non-content UI strings (menu tooltips, 404 text, "Present", year words) live in locale-keyed dictionaries
+  inside components and `Utils/dates.ts`; update both locales there too.
+- The route sets the locale (`/` = el-GR, `/en` = en-US); it overrides the value stored in `localStorage`.
+
+## PDF generation
+
+- `generatePDF.js` loads the app in Chromium, hides the menu, then per locale writes:
+  `public/img/<Name>-<Suffix>.png`, `public/pdf/<Name>-<Suffix>.pdf` (screen media, page 1 only) and
+  `public/pdf/<Name>-<Suffix>-print.pdf` (print media). `<Name>` is the profile name with spaces → `-`;
+  `<Suffix>` is `CV` (en-US) or `Βιογραφικό` (el-GR).
+- These names must stay in sync with `Menu.handlePdfButtonClick`, which links to them with `?v=<package version>`.
+- The default state (light mode, Expanded View off) must fit on one A4 page in both locales.
+- Dark mode and Expanded View must never affect print or PDF output.
+- Generated files are gitignored; they reach production only through the deploy build.
+
+### PDF validation
+
+After content, CSS, font or dependency changes that affect rendering, regenerate locally. Validate the
+screen-media PDFs (`*.pdf`) and the print-media PDFs (`*-print.pdf`) **independently**. The two are produced
+differently: the print variant uses print CSS (grayscale) and has no page-range limit. For each locale and
+each variant, check:
+
+- successful generation;
+- correct locale and content;
+- expected A4 dimensions;
+- single-page output;
+- no missing content, clipping or rendering regressions.
+
+## Validation
+
+Currently there are no automated tests and no CI. After a change, run as applicable:
+
+1. `npm run lint`
+2. `npx tsc -p tsconfig.app.json --noEmit` (and `-p tsconfig.node.json` if `vite.config.ts` changed)
+3. `npm run build` for dependency, config or bundling changes
+4. For rendering changes: check both locales in dev (light/dark, Expanded View on/off, mobile width < 768px)
+   and, where relevant, regenerate PDFs locally and validate them as described in "PDF validation".
+
+Report which of these were run and their actual results.
+
+## Deployment (reference only)
+
+`predeploy` runs `dev:gen-pdfs` then `build`; `deploy` publishes `dist/` to the `gh-pages` branch with `gh-pages`.
+All app routes are hash routes. Deployment is performed by the owner only.
