@@ -41,13 +41,13 @@ functionality or permanent project requirements.
 ## Stack (current)
 
 - React 19, react-router-dom 7 using `HashRouter` (GitHub Pages has no SPA fallback)
-- TypeScript (strict), Vite 6, `@vitejs/plugin-react`, `vite-plugin-svgr` (`*.svg?react` imports)
-- Plain CSS per component + PostCSS (`postcss-preset-env` stage 0, combine-duplicated-selectors,
-  sort-media-queries, autoprefixer) — see `postcss.config.cjs`
+- TypeScript (strict), Vite 8, `@vitejs/plugin-react`, `vite-plugin-svgr` (`*.svg?react` imports)
+- Plain CSS per component + PostCSS (`postcss-preset-env` stage 0 (runs Autoprefixer internally),
+  combine-duplicated-selectors, sort-media-queries) — see `postcss.config.cjs`
 - react-icons, country-flag-icons, `@fontsource/lato` (self-hosted font)
 - Playwright + Chromium for PDF/PNG generation; sharp for a manual image script
 - jsPDF + DOMPurify for the dev-only LetterDraft page
-- ESLint 9 flat config (`eslint.config.js`), Prettier (`.prettierrc.cjs`)
+- ESLint 10 flat config (`eslint.config.js`), Prettier (`.prettierrc.cjs`)
 
 ## Repository layout
 

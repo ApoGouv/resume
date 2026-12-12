@@ -28,7 +28,7 @@ export default defineConfig(({ command, mode, isSsrBuild, isPreview }) => {
     build: {
       minify: false,
       // sourcemap: true,
-      rollupOptions: {
+      rolldownOptions: {
         output: {
           dir: 'dist',
           // more info https://rollupjs.org/configuration-options/#output-assetfilenames
@@ -63,7 +63,7 @@ export default defineConfig(({ command, mode, isSsrBuild, isPreview }) => {
           chunkFileNames: 'assets/js/[name].[hash].js',
           entryFileNames: 'assets/js/[name].[hash].js',
         }, // End of output
-      }, // End of rollupOptions
+      }, // End of rolldownOptions
     }, // End of build
   };
 

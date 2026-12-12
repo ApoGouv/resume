@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EN_LOCALE, EL_LOCALE, APP_BASE_URL } from '@/constants';
 import useLocale from '@/Hooks/useLocale';
@@ -40,9 +40,6 @@ function Menu({ name }: MenuProps) {
   const isMobile = useMediaQuery(`only screen and (max-width: 767.99px)`);
 
   const [showPdfButtons, setShowPdfButtons] = useState<boolean>(false);
-
-  // const [loadingPdf, setLoadingPdf] = useState<boolean>(false);
-  const loadingPdfRef = useRef(false);
 
   const languageIconKey = getOppositeLocaleIconKey(appLocale);
   const expandedViewIconKey = expandedView ? 'less_details' : 'more_details';
@@ -125,9 +122,6 @@ function Menu({ name }: MenuProps) {
   };
 
   const handlePdfButtonClick = (bnw = false) => {
-    if (loadingPdfRef.current) return; // Prevent multiple downloads
-
-    loadingPdfRef.current = true;
     try {
       const pdfName = `${name.replace(/\s+/g, '-')}-${
         localizedStrings[appLocale].bio
@@ -158,8 +152,6 @@ function Menu({ name }: MenuProps) {
       );
     } catch (error) {
       console.error('Error downloading PDF:', error);
-    } finally {
-      loadingPdfRef.current = false;
     }
   };
 
@@ -212,9 +204,8 @@ function Menu({ name }: MenuProps) {
             title={localizedStrings[appLocale].downloadPdf}
             data-rs-id="rs-menu-colored-pdf"
             onClick={() => handlePdfButtonClick()}
-            disabled={loadingPdfRef.current}
           >
-            {loadingPdfRef.current ? MENU_ICONS.loading : MENU_ICONS.pdf}
+            {MENU_ICONS.pdf}
           </button>
 
           <button
@@ -223,9 +214,8 @@ function Menu({ name }: MenuProps) {
             title={localizedStrings[appLocale].downloadGrayscalePdf}
             data-rs-id="rs-menu-grayscale-pdf"
             onClick={() => handlePdfButtonClick(true)}
-            disabled={loadingPdfRef.current}
           >
-            {loadingPdfRef.current ? MENU_ICONS.loading : MENU_ICONS.pdf}
+            {MENU_ICONS.pdf}
           </button>
         </div>
         {MENU_ICONS.pdf}

@@ -1,10 +1,9 @@
 // Pages/ResumePage/ResumePage.tsx
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Menu from '@/Components/Menu/Menu';
 import Resume from '@/Components/Resume/Resume';
 import Error404Page from '@/Pages/Error404Page/Error404Page';
-import LetterDraftPage from '@/Pages/LetterDraftPage/LetterDraftPage'; // Adjust path if necessary
 
 import { displayTypeTypes } from '@/Components/Certificates/Certificates';
 
@@ -21,6 +20,13 @@ import userDataElGR from '@/Data/Data_el-GR.json';
 import userDataEnUS from '@/Data/Data_en-US.json';
 
 import '@/Pages/ResumePage/ResumePage.css';
+
+// Dev-only: Vite replaces `import.meta.env.DEV` with `false` in production builds,
+// so this dynamic import is dead code there and LetterDraft (jsPDF, DOMPurify, embedded font)
+// never enters the production bundle.
+const LetterDraftPage = import.meta.env.DEV
+  ? lazy(() => import('@/Pages/LetterDraftPage/LetterDraftPage'))
+  : null;
 
 const sanitizedUserDataEnUS = {
   ...userDataEnUS,
@@ -199,10 +205,24 @@ function ResumePage() {
           // Greek (incomplete): http://localhost:5173/resume/#/letter-draft
           // English: http://localhost:5173/resume/#/en/letter-draft
           // */}
-        {APP_IN_DEV_MODE && (
+        {APP_IN_DEV_MODE && LetterDraftPage && (
             <>
-            <Route path="letter-draft" element={<LetterDraftPage profileData={profile} />} />
-            <Route path="en/letter-draft" element={<LetterDraftPage profileData={profile} />} />
+            <Route
+              path="letter-draft"
+              element={
+                <Suspense fallback={null}>
+                  <LetterDraftPage profileData={profile} />
+                </Suspense>
+              }
+            />
+            <Route
+              path="en/letter-draft"
+              element={
+                <Suspense fallback={null}>
+                  <LetterDraftPage profileData={profile} />
+                </Suspense>
+              }
+            />
           </>
         )}
 

@@ -1,4 +1,3 @@
-const autoprefixer = require('autoprefixer');
 const postcssCombineDuplicatedSelectors = require('postcss-combine-duplicated-selectors');
 const postcssPresetEnv = require('postcss-preset-env');
 const postcssSortMediaQueries = require('postcss-sort-media-queries');
@@ -16,7 +15,6 @@ const config = () => ({
     postcssSortMediaQueries({
       sort: 'mobile-first', // default
     }),
-    autoprefixer(),
   ],
 });
 
