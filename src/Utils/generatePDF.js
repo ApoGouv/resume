@@ -1,14 +1,18 @@
 // generatePDF.js
 /**
- * In order to run this:
- * 1. from root folder run: `npm run dev`
- * 2. then run: `node ./src/Utils/generatePDF.js`
+ * Usage (from the project root):
+ * - `node ./src/Utils/generatePDF.js [--port <n>]`
+ *   Uses an already-running dev server (`npm run dev`) at `--port`, or at the
+ *   port configured for Vite (Vite's default 5173) when `--port` is omitted.
+ * - `node ./src/Utils/generatePDF.js --runDevServer [--port <n>]`
+ *   Starts its own Vite dev server on that port (failing if the port is busy)
+ *   and renders from that server.
  *
  * This will generate the CV images and PDFs in the
  * `/public/img` and `/public/pdf` respectively.
  */
 import { chromium, selectors } from 'playwright';
-import { createServer } from 'vite';
+import { createServer, resolveConfig } from 'vite';
 
 async function extractFullNameAndLocaleFromTitle(page) {
   console.log(' 🚀 extractFullNameAndLocaleFromTitle > running...');
@@ -184,83 +188,147 @@ async function saveCurrentPageToPDF(page) {
 }
 
 /**
- * Generates a PDF from the specified URL, optionally running a development server.
- * @param {object} options - Options for generating the PDF.
- * @param {boolean} [options.runDevServer=false] - Whether to run a development server.
- * @param {number} [options.onPort=5173] - The port number for the development server.
- * @returns {Promise<number>} A promise that resolves to 0 when the PDF generation is complete.
+ * Resolves the URL of the dev server to render from. The Vite config is the single
+ * source of truth for the default port and the base path.
+ * - runDevServer: starts our own Vite server on `port` (or the configured port) with
+ *   `strictPort`, so it fails instead of moving to another port, and returns the URL
+ *   that server actually listens on.
+ * - otherwise: targets an already-running server at `port` (or the configured port).
+ * @param {object} options
+ * @param {boolean} options.runDevServer - Whether to start our own Vite dev server.
+ * @param {number} [options.port] - Port override from `--port`.
+ * @returns {Promise<{ url: string, viteServer: import('vite').ViteDevServer | null }>}
  */
-const generatePDF = async ({
-  runDevServer = false,
-  onPort = 5173,
-  onBaseURL = '/resume/',
-}) => {
-  console.log(' 🏁 generatePDF > running...');
-
-  let port = onPort;
-  let baseURL = onBaseURL;
-
-  // If runDevServer flag is true, start a Vite server and return
-  let viteServer = null;
+async function resolveTargetServer({ runDevServer, port }) {
   if (runDevServer) {
-    viteServer = await createServer();
-
-    await viteServer.listen(port);
+    const viteServer = await createServer({
+      server: { port, strictPort: true },
+    });
+    try {
+      await viteServer.listen();
+    } catch (error) {
+      // e.g. the port is already in use: close the server so the process can exit.
+      await viteServer.close();
+      throw error;
+    }
     viteServer.printUrls();
 
-    port = viteServer.config.server.port;
-
-    baseURL = viteServer.config.base;
-
-    // console.log({'viteConf': viteServer.config});
+    const url = viteServer.resolvedUrls?.local?.[0];
+    if (!url) {
+      await viteServer.close();
+      throw new Error(
+        'Could not determine the URL of the started Vite dev server.'
+      );
+    }
+    return { url, viteServer };
   }
 
-  // Set custom attribute name to be used in page.getByTestId(testId). data-testid is used by default.
-  selectors.setTestIdAttribute('data-rs-id');
+  const config = await resolveConfig({}, 'serve');
+  return {
+    url: `http://localhost:${port ?? config.server.port}${config.base}`,
+    viteServer: null,
+  };
+}
 
-  // Launch a Chromium browser
-  const browser = await chromium.launch();
-  const page = await browser.newPage();
+/**
+ * Generates the resume PNGs and PDFs, optionally running a development server.
+ * @param {object} options - Options for generating the PDF.
+ * @param {boolean} [options.runDevServer=false] - Whether to run a development server.
+ * @param {number} [options.port] - The dev server port; defaults to the port configured for Vite.
+ * @returns {Promise<number>} A promise that resolves to 0 when the PDF generation is complete.
+ */
+const generatePDF = async ({ runDevServer = false, port }) => {
+  console.log(' 🏁 generatePDF > running...');
 
-  // Navigate to our resume page
-  console.log(
-    `    👉 generatePDF > navigating to page URL: http://localhost:${port}${baseURL}`
-  );
-  await page.goto(`http://localhost:${port}${baseURL}`);
+  const { url, viteServer } = await resolveTargetServer({ runDevServer, port });
 
-  // Set a timeout for page methods
-  const methodsTimeout = 3000; // ms = 3 sec.
-  page.setDefaultTimeout(methodsTimeout);
+  let browser = null;
+  let completed = false;
+  try {
+    // Set custom attribute name to be used in page.getByTestId(testId). data-testid is used by default.
+    selectors.setTestIdAttribute('data-rs-id');
 
-  // Save current page to pdf.
-  await saveCurrentPageToPDF(page);
+    // Launch a Chromium browser
+    browser = await chromium.launch();
+    const page = await browser.newPage();
 
-  // Change locale by clicking the relative menu btn.
-  const menuLocator = page.getByTestId('rs-menu-toggle-locale');
-  if (menuLocator) {
-    // @see https://playwright.dev/docs/api/class-locator#locator-dispatch-event
-    await menuLocator.dispatchEvent('click');
-  } else {
-    // @see https://playwright.dev/docs/api/class-page#page-eval-on-selector
-    // This method does not wait for the element to pass actionability checks.
-    // Thus is working.
-    await page.$eval('[data-rs-id="rs-menu-toggle-locale"]', (localeBtnEl) =>
-      localeBtnEl.click()
-    );
-  }
+    // Navigate to our resume page
+    console.log(`    👉 generatePDF > navigating to page URL: ${url}`);
+    try {
+      await page.goto(url);
+    } catch (error) {
+      throw new Error(
+        `No dev server reachable at ${url} (${error.message.split('\n')[0]}). ` +
+          'Start it with `npm run dev` (or pass `--port <n>` for a server on another port), ' +
+          'or use `--runDevServer` to let this script start its own server.'
+      );
+    }
 
-  // Save the page to PDF after changing the locale
-  await saveCurrentPageToPDF(page);
+    // Make sure the server is serving this resume app, not an unrelated project on the same port.
+    try {
+      await page
+        .getByTestId('rs-resume')
+        .first()
+        .waitFor({ state: 'attached', timeout: 10000 });
+    } catch {
+      throw new Error(
+        `The page at ${url} does not contain the resume app (no [data-rs-id="rs-resume"] element). ` +
+          'Another server may be using that port; pass `--port <n>` for the resume dev server, ' +
+          'or use `--runDevServer`.'
+      );
+    }
 
-  // Close the browser
-  await browser.close();
+    // Set a timeout for page methods
+    const methodsTimeout = 3000; // ms = 3 sec.
+    page.setDefaultTimeout(methodsTimeout);
 
-  console.log('🎆🎆🎆🎆 generatePDF > Finished 🎆🎆🎆🎆');
+    // Save current page to pdf.
+    await saveCurrentPageToPDF(page);
 
-  // If we have a running de server, close it!
-  if (runDevServer && viteServer) {
-    // Stop the dev server.
-    await viteServer.close();
+    // Change locale by clicking the relative menu btn.
+    const menuLocator = page.getByTestId('rs-menu-toggle-locale');
+    if (menuLocator) {
+      // @see https://playwright.dev/docs/api/class-locator#locator-dispatch-event
+      await menuLocator.dispatchEvent('click');
+    } else {
+      // @see https://playwright.dev/docs/api/class-page#page-eval-on-selector
+      // This method does not wait for the element to pass actionability checks.
+      // Thus is working.
+      await page.$eval('[data-rs-id="rs-menu-toggle-locale"]', (localeBtnEl) =>
+        localeBtnEl.click()
+      );
+    }
+
+    // Save the page to PDF after changing the locale
+    await saveCurrentPageToPDF(page);
+
+    console.log('🎆🎆🎆🎆 generatePDF > Finished 🎆🎆🎆🎆');
+    completed = true;
+  } finally {
+    // Close the browser and, if we started one, the dev server, even when generation
+    // or closing the browser fails. If generation already failed, a cleanup error is
+    // only logged, so that it does not replace the original error.
+    const handleCleanupError = (what, error) => {
+      if (completed) {
+        throw error;
+      }
+      console.error(
+        ` 🔴 generatePDF > Failed to close the ${what}: ${error.message}`
+      );
+    };
+    try {
+      if (browser) {
+        await browser
+          .close()
+          .catch((error) => handleCleanupError('browser', error));
+      }
+    } finally {
+      if (viteServer) {
+        await viteServer
+          .close()
+          .catch((error) => handleCleanupError('Vite dev server', error));
+      }
+    }
   }
 
   /**
@@ -273,7 +341,7 @@ const generatePDF = async ({
 // Default options for generating PDF
 const generatePDFOptions = {
   runDevServer: false, // Default to not running the development server
-  onPort: 5173, // Default port for the development server
+  port: undefined, // Default to the port configured for Vite
 };
 
 // Extract any arguments passed via the command line
@@ -298,10 +366,13 @@ if (args.length > 0) {
     const port = parseInt(args[portIndex + 1], 10);
     if (!Number.isNaN(port) && port > 0 && port < 65536) {
       // Set port option to the provided value
-      generatePDFOptions.onPort = port;
+      generatePDFOptions.port = port;
     }
   }
 }
 
 // Call the function with optional parameters
-generatePDF(generatePDFOptions);
+generatePDF(generatePDFOptions).catch((error) => {
+  console.error(` 🔴 generatePDF > ${error.message}`);
+  process.exitCode = 1;
+});

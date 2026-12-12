@@ -61,8 +61,8 @@ functionality or permanent project requirements.
 - `src/Hooks/` — context accessors (`useLocale`, `useDarkMode`, `useExpandedView`) and browser hooks
   (`usePrintStatus`, `useMediaQuery`, `useBodyClassManager`, `useVersion`)
 - `src/Data/Data_el-GR.json`, `src/Data/Data_en-US.json` — all resume content
-- `src/Utils/` — `dates.ts`, `strings.ts`, `isEmpty.ts`, `iconsLibrary.tsx`, and `generatePDF.js`
-  (a Node script, not application code)
+- `src/Utils/` — `dates.ts`, `strings.ts`, `isEmpty.ts`, `iconsLibrary.tsx`, `reportWebVitals.ts`
+  (dev-only web-vitals logging), and `generatePDF.js` (a Node script, not application code)
 - `src/constants.ts` — locales, base URL, production host, placeholders, shared class names
 - `public/` — static assets; `public/img/*.png` and all `*.pdf` are generated and gitignored
 - `util-scripts/optimizeImages.cjs` — manual sharp image optimizer (no npm script):
@@ -70,16 +70,21 @@ functionality or permanent project requirements.
 
 ## Commands
 
+Node 24 is required (`.nvmrc` = `24`, `package.json` `engines` = `^24.0.0`). On the owner's machine Node is managed
+by fnm: run Node/npm/npx as `fnm exec --using=24 -- <command>`, without changing the default Node, PATH or global
+config. In Git Bash use `npm.cmd` / `npx.cmd` under `fnm exec`, because bare `npm` / `npx` are not found there.
+
 | Command | Purpose |
 |---|---|
+| `npm ci` | Install the locked dependencies (also downloads Playwright's Chromium). Not in the real repo unless asked |
 | `npm run dev` | Vite dev server — `http://localhost:5173/resume/` |
 | `npm run lint` | ESLint, `--max-warnings 0` |
-| `npx tsc -p tsconfig.app.json --noEmit` | Type-check without build artefacts |
+| `npx tsc -p tsconfig.app.json --noEmit` | Type-check the app without build artefacts (`-p tsconfig.node.json` for `vite.config.ts`) |
 | `npm run build` | `tsc -b && vite build` → `dist/` |
 | `npm run preview` | Serve the production build |
-| `npm run dev:gen-pdfs` | Start Vite on :3333 and generate PNG + PDFs into `public/img`, `public/pdf` |
-| `npm run gen-pdfs` | Same, against an already-running dev server on :5173 |
-| `npm run deploy` / `predeploy` | **Owner only — do not run** |
+| `npm run gen-pdfs [-- --port <n>]` | Generate PNG + PDFs into `public/img`, `public/pdf` from an **already-running** dev server on `<n>`, or on Vite's configured port (5173) |
+| `npm run dev:gen-pdfs` | Start its own Vite server on :3333 (strict port: fails if busy), generate from it, then stop it |
+| `npm run deploy` / `predeploy` | **Owner only — do not run** (`predeploy` = `dev:gen-pdfs` + `build`) |
 
 The dev-only LetterDraft page is at `http://localhost:5173/resume/#/en/letter-draft`.
 
@@ -117,6 +122,15 @@ The dev-only LetterDraft page is at `http://localhost:5173/resume/#/en/letter-dr
 - The default state (light mode, Expanded View off) must fit on one A4 page in both locales.
 - Dark mode and Expanded View must never affect print or PDF output.
 - Generated files are gitignored; they reach production only through the deploy build.
+- Server selection: with `--runDevServer`, the URL comes from the Vite server the script started
+  (`viteServer.resolvedUrls`); otherwise it is `http://localhost:<--port or Vite's configured port><Vite base>`.
+  The Vite config is the only source of the default port and base, so do not hardcode them in the script.
+  Before rendering, the script checks that the page contains `[data-rs-id="rs-resume"]`. It exits with code 1
+  and a clear message if no server is reachable, if the page is not this app, or if the `--runDevServer` port
+  is busy.
+- Both PDF scripts write into the working copy's `public/`. To validate generation, run it in a scratch copy
+  of the repo on a free, isolated port, never against the real `public/`, and do not touch other projects'
+  servers (port 5173 is often in use).
 
 ### PDF validation
 
