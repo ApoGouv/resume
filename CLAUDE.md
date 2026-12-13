@@ -80,13 +80,18 @@ config. In Git Bash use `npm.cmd` / `npx.cmd` under `fnm exec`, because bare `np
 | `npm ci` | Install the locked dependencies (also downloads Playwright's Chromium). Not in the real repo unless asked |
 | `npm run dev` | Vite dev server — `http://localhost:5173/resume/` |
 | `npm run lint` | ESLint, `--max-warnings 0` |
-| `npm test` | Run all Vitest tests once (`vitest run`); `npx vitest` starts watch mode |
+| `npm test` | Run all Vitest tests once, via `scripts/run-vitest.mjs` (see note below) |
 | `npx tsc -p tsconfig.app.json --noEmit` | Type-check the app without build artefacts (`-p tsconfig.node.json` for `vite.config.ts`) |
 | `npm run build` | `tsc -b && vite build` → `dist/` |
 | `npm run preview` | Serve the production build |
 | `npm run gen-pdfs [-- --port <n>]` | Generate PNG + PDFs into `public/img`, `public/pdf` from an **already-running** dev server on `<n>`, or on Vite's configured port (5173) |
 | `npm run dev:gen-pdfs` | Start its own Vite server on :3333 (strict port: fails if busy), generate from it, then stop it |
 | `npm run deploy` / `predeploy` | **Owner only — do not run** (`predeploy` = `dev:gen-pdfs` + `build`) |
+
+`npm test` runs Vitest through `scripts/run-vitest.mjs`, which canonicalises the working directory on Windows
+(e.g. `c:\` → `C:\`) to avoid a known Vitest drive-letter casing bug that fails every suite with
+"Vitest failed to find the runner" (vitest-dev/vitest#11872). Prefer `npm test` (extra Vitest arguments go after
+`--`, e.g. `npm test -- --reporter=verbose`) over running `npx vitest` directly.
 
 The dev-only LetterDraft page is at `http://localhost:5173/resume/#/en/letter-draft`.
 
