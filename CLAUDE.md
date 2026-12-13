@@ -48,6 +48,7 @@ functionality or permanent project requirements.
 - Playwright + Chromium for PDF/PNG generation; sharp for a manual image script
 - jsPDF + DOMPurify for the dev-only LetterDraft page
 - ESLint 10 flat config (`eslint.config.js`), Prettier (`.prettierrc.cjs`)
+- Vitest 5 for unit tests; it reuses `vite.config.ts` (no separate Vitest config), default `node` environment
 
 ## Repository layout
 
@@ -79,6 +80,7 @@ config. In Git Bash use `npm.cmd` / `npx.cmd` under `fnm exec`, because bare `np
 | `npm ci` | Install the locked dependencies (also downloads Playwright's Chromium). Not in the real repo unless asked |
 | `npm run dev` | Vite dev server — `http://localhost:5173/resume/` |
 | `npm run lint` | ESLint, `--max-warnings 0` |
+| `npm test` | Run all Vitest tests once (`vitest run`); `npx vitest` starts watch mode |
 | `npx tsc -p tsconfig.app.json --noEmit` | Type-check the app without build artefacts (`-p tsconfig.node.json` for `vite.config.ts`) |
 | `npm run build` | `tsc -b && vite build` → `dist/` |
 | `npm run preview` | Serve the production build |
@@ -145,14 +147,33 @@ each variant, check:
 - single-page output;
 - no missing content, clipping or rendering regressions.
 
+## Testing Principles
+
+The owner is learning automated testing and must be able to read, understand and maintain every test.
+
+- Write the simplest test that adequately proves the behaviour; prefer readable and explicit over clever.
+- Name tests by the expected behaviour (e.g. `shows "Nov 2017" for "2017-11" when the visitor is in New York`).
+- Use a plain Arrange–Act–Assert structure; test observable behaviour and outcomes, not implementation details.
+- Avoid mocks, wrappers, fixtures, factories, helpers and abstractions unless real repetition or a missing
+  browser API requires them; keep any necessary fake small, local to the test file and commented.
+- No coverage targets; never add tests just to raise the count.
+- Add a regression test alongside meaningful bug fixes and behaviour changes where practical.
+- If a test becomes complicated, first consider whether the test or the application code can be simpler.
+- Explain unfamiliar concepts or non-obvious setup in short comments.
+- Tests live next to the file they test (`*.test.ts` / `*.test.tsx`) and are discovered automatically.
+  Import test APIs explicitly from `vitest` (globals are off). Test files are type-checked by `tsc -b`
+  under `tsconfig.app.json`, which declares no Node globals: use Vitest helpers such as `vi.stubEnv`
+  instead of `process`.
+
 ## Validation
 
-Currently there are no automated tests and no CI. After a change, run as applicable:
+There is no CI. After a change, run as applicable:
 
-1. `npm run lint`
-2. `npx tsc -p tsconfig.app.json --noEmit` (and `-p tsconfig.node.json` if `vite.config.ts` changed)
-3. `npm run build` for dependency, config or bundling changes
-4. For rendering changes: check both locales in dev (light/dark, Expanded View on/off, mobile width < 768px)
+1. `npm test`
+2. `npm run lint`
+3. `npx tsc -p tsconfig.app.json --noEmit` (and `-p tsconfig.node.json` if `vite.config.ts` changed)
+4. `npm run build` for dependency, config or bundling changes
+5. For rendering changes: check both locales in dev (light/dark, Expanded View on/off, mobile width < 768px)
    and, where relevant, regenerate PDFs locally and validate them as described in "PDF validation".
 
 Report which of these were run and their actual results.
