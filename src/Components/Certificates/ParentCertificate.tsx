@@ -25,7 +25,7 @@ function ParentCertificate({ certificate }: ParentCertificateProps) {
   const currentDate = useMemo(() => {
     if (certificate.valid.showCurrent) {
       return getDateFormatIntl(
-        new Date().toLocaleDateString(),
+        new Date(),
         dateFormatOptions.year,
         appLocale
       );

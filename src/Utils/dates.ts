@@ -207,20 +207,33 @@ export const dateFormatOptions: Record<string, Intl.DateTimeFormatOptions> = {
 };
 
 /**
+ * ISO date-only strings (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`). JavaScript parses these as
+ * UTC midnight, so they must also be formatted in UTC to show the same calendar date
+ * in every time zone.
+ */
+const ISO_DATE_ONLY_PATTERN = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
+
+/**
  * @name getDateFormatIntl
- * @description Formats a date according to the specified options using Intl.DateTimeFormat
- * @param {string} dateString - The date string to format
+ * @description Formats a date according to the specified options using Intl.DateTimeFormat.
+ * ISO date-only strings are formatted in UTC; Date objects and other strings use local time.
+ * @param {string | Date} date - The date string or Date object to format
  * @param {Intl.DateTimeFormatOptions} options - Options for formatting the date
  * @param {string} [locale=DEFAULT_LOCALE] - The locale string (e.g., 'en-US', 'el-GR')
  * @returns {string} Formatted date string
  */
 export const getDateFormatIntl = (
-  dateString: string,
+  date: string | Date,
   options: Intl.DateTimeFormatOptions,
   locale: string = DEFAULT_LOCALE
 ): string => {
-  const dateObj = new Date(dateString);
-  return dateObj.toLocaleDateString(locale, options);
+  const dateObj = date instanceof Date ? date : new Date(date);
+  const isDateOnly =
+    typeof date === 'string' && ISO_DATE_ONLY_PATTERN.test(date);
+  return dateObj.toLocaleDateString(
+    locale,
+    isDateOnly ? { ...options, timeZone: 'UTC' } : options
+  );
 };
 
 const presentTranslationByLocale: Record<string, string> = {
