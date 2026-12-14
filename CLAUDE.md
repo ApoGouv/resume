@@ -81,6 +81,7 @@ config. In Git Bash use `npm.cmd` / `npx.cmd` under `fnm exec`, because bare `np
 | `npm run dev` | Vite dev server — `http://localhost:5173/resume/` |
 | `npm run lint` | ESLint, `--max-warnings 0` |
 | `npm test` | Run all Vitest tests once, via `scripts/run-vitest.mjs` (see note below) |
+| `npm run test:browser` | Browser smoke test (`tests/browser-smoke.mjs`): starts its own Vite server on 127.0.0.1:4599 (strict port), opens `/`, `#/en` and an unknown route in Playwright's Chromium, and fails on wrong content/locale, page errors or broken assets |
 | `npx tsc -p tsconfig.app.json --noEmit` | Type-check the app without build artefacts (`-p tsconfig.node.json` for `vite.config.ts`) |
 | `npm run build` | `tsc -b && vite build` → `dist/` |
 | `npm run preview` | Serve the production build |
