@@ -32,7 +32,7 @@ type MenuProps = {
 
 function Menu({ name }: MenuProps) {
   const navigate = useNavigate();
-  const { appLocale, setLocale } = useLocale();
+  const { appLocale } = useLocale();
   const { expandedView, toggleExpandedView } = useExpandedView();
   const { darkMode, toggleDarkMode } = useDarkMode();
   const isPrinting = usePrintStatus();
@@ -110,14 +110,11 @@ function Menu({ name }: MenuProps) {
         console.error('Print PDF button not found.');
       }
     } else {
-      if (expandedView) {
-        toggleExpandedView(); // Toggle expanded view off
-        setTimeout(() => {
-          window.print(); // Delay to ensure the state update propagates
-        }, 100); // Small delay (100ms) for state propagation
-      } else {
-        window.print(); // Directly trigger print if not expanded
-      }
+      // Expanded View and dark mode are app-only. Like Ctrl+P, this goes through the
+      // 'beforeprint' / 'afterprint' handling (usePrintStatus), which removes their body
+      // classes while printing without changing the saved preferences; the print CSS also
+      // prints the compact, light résumé on its own.
+      window.print();
     }
   };
 
@@ -155,13 +152,10 @@ function Menu({ name }: MenuProps) {
     }
   };
 
+  // The locale comes from the route, so switching language is just navigating.
   const toggleLocale = useCallback(() => {
-    const newLocale = appLocale === EL_LOCALE ? EN_LOCALE : EL_LOCALE;
-    if (newLocale !== appLocale) {
-      setLocale(newLocale);
-      navigate(newLocale === EN_LOCALE ? `/en` : `/`);
-    }
-  }, [appLocale, setLocale, navigate]);
+    navigate(appLocale === EL_LOCALE ? `/en` : `/`);
+  }, [appLocale, navigate]);
 
   return (
     <div

@@ -5,53 +5,64 @@ import {
   useMemo,
   useCallback,
   useEffect,
+  useLayoutEffect,
   JSX,
 } from 'react';
 import { ThemeContext, ThemeContextType } from '@/Context/ThemeContext';
-import { DEFAULT_LOCALE } from '@/constants';
 
 // Define the type for the props of ThemeProvider
 type ThemeProviderProps = {
   children: ReactNode;
 };
 
+// Storage access can fail (storage disabled, private mode, or no `localStorage` at all on a
+// server). These helpers are only called from effects, never during render, and fall back
+// to "nothing saved" / "not saved" when storage is unavailable.
+const readSavedFlag = (key: string): boolean => {
+  try {
+    return localStorage.getItem(key) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+const saveFlag = (key: string, value: boolean) => {
+  try {
+    localStorage.setItem(key, value.toString());
+  } catch {
+    // Storage unavailable: the preference simply is not remembered.
+  }
+};
+
+const removeSavedKey = (key: string) => {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Storage unavailable: nothing to remove.
+  }
+};
+
 // Create the ThemeProvider component
 function ThemeProvider({ children }: ThemeProviderProps): JSX.Element {
-  const isLocalStorageSupported = (() => {
-    try {
-      localStorage.setItem('test_storage', 'Working!');
-      localStorage.removeItem('test_storage');
-      return true;
-    } catch (error) {
-      console.error('Local storage is not supported: ', error);
-      return false;
-    }
-  })();
+  // The first render always uses the defaults, on the server and in the browser, so both
+  // produce the same markup. Saved preferences are applied right after (see below).
+  const [darkMode, setDarkMode] = useState(false);
+  const [expandedView, setExpandedView] = useState(false);
 
-  // Load initial values from local storage or use defaults
-  const initialLocale = isLocalStorageSupported
-    ? localStorage.getItem('appLocale') || DEFAULT_LOCALE
-    : DEFAULT_LOCALE;
-  const initialDarkMode = isLocalStorageSupported
-    ? localStorage.getItem('darkMode') === 'true' || false
-    : false;
-  const initialExpandedView = isLocalStorageSupported
-    ? localStorage.getItem('expandedView') === 'true' || false
-    : false;
+  // Becomes true once the saved preferences have been read. Until then nothing is saved,
+  // so the defaults of the first render can never overwrite what the visitor saved.
+  const [preferencesRestored, setPreferencesRestored] = useState(false);
 
-  // Set the default locale to el-GR
-  const [appLocale, setAppLocale] = useState(initialLocale);
+  // Restore saved preferences once, after the first render. A layout effect runs before
+  // the browser paints, so a returning visitor does not see the defaults flash.
+  useLayoutEffect(() => {
+    setDarkMode(readSavedFlag('darkMode'));
+    setExpandedView(readSavedFlag('expandedView'));
+    setPreferencesRestored(true);
 
-  // Set darkMode to false by default
-  const [darkMode, setDarkMode] = useState(initialDarkMode);
-
-  // Set expandedView to false by default
-  const [expandedView, setExpandedView] = useState(initialExpandedView);
-
-  // Function to change the locale
-  const setLocale = useCallback((newLocale: string) => {
-    setAppLocale(newLocale);
-  }, []); // Empty dependency array as setAppLocale is a stable function
+    // The locale now comes only from the URL; delete the obsolete saved value.
+    removeSavedKey('appLocale');
+  }, []);
 
   // Function to toggle the darkMode
   const toggleDarkMode = useCallback(() => {
@@ -63,45 +74,29 @@ function ThemeProvider({ children }: ThemeProviderProps): JSX.Element {
     setExpandedView((prevExpandedView) => !prevExpandedView);
   }, []); // Empty dependency array as setExpandedView is a stable function
 
-  // Update local storage on appLocale change
+  // Update local storage on darkMode change (only after the saved value was restored)
   useEffect(() => {
-    if (isLocalStorageSupported) {
-      localStorage.setItem('appLocale', appLocale);
+    if (preferencesRestored) {
+      saveFlag('darkMode', darkMode);
     }
-  }, [appLocale, isLocalStorageSupported]);
+  }, [darkMode, preferencesRestored]);
 
-  // Update local storage on darkMode change
+  // Update local storage on expandedView change (only after the saved value was restored)
   useEffect(() => {
-    if (isLocalStorageSupported) {
-      localStorage.setItem('darkMode', darkMode.toString());
+    if (preferencesRestored) {
+      saveFlag('expandedView', expandedView);
     }
-  }, [darkMode, isLocalStorageSupported]);
-
-  // Update local storage on expandedView change
-  useEffect(() => {
-    if (isLocalStorageSupported) {
-      localStorage.setItem('expandedView', expandedView.toString());
-    }
-  }, [expandedView, isLocalStorageSupported]);
+  }, [expandedView, preferencesRestored]);
 
   // Provide the context values to the children
   const contextValues: ThemeContextType = useMemo(() => {
     return {
-      appLocale,
-      setLocale,
       darkMode,
       toggleDarkMode,
       expandedView,
       toggleExpandedView,
     };
-  }, [
-    appLocale,
-    darkMode,
-    setLocale,
-    toggleDarkMode,
-    expandedView,
-    toggleExpandedView,
-  ]);
+  }, [darkMode, toggleDarkMode, expandedView, toggleExpandedView]);
 
   return (
     <ThemeContext.Provider value={contextValues}>

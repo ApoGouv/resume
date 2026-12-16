@@ -1,10 +1,8 @@
 // Context/ThemeContext.ts
 import { createContext } from 'react';
 
-// Define the type for the locale context
+// Define the type for the theme context
 export type ThemeContextType = {
-  appLocale: string;
-  setLocale: (newLocale: string) => void;
   darkMode: boolean;
   toggleDarkMode: () => void;
   expandedView: boolean;

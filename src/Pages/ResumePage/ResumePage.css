@@ -12,8 +12,15 @@
  * Resume Page Print Styles
  */
 @media print {
+  /*
+   * Dark mode is app-only: print the light palette even if the `dark-mode` class is still on
+   * <body> (e.g. before React has handled 'beforeprint'). `html body.dark-mode` is more
+   * specific than the `body.dark-mode` screen palette in index.css (which is loaded after
+   * this file), so these print values win in both modes.
+   */
   html,
-  body {
+  body,
+  html body.dark-mode {
     width: 210mm;
     height: 297mm;
 
@@ -22,6 +29,17 @@
     --text-color-light: #e6e6e6;
     --color-red: #9c9c9c;
     --color-blue: #595959;
+  }
+
+  /* The other dark-mode colours: `inherit` takes the light :root values from <html>. */
+  html body.dark-mode {
+    --title-color: inherit;
+    --text-color: inherit;
+    --resume-bg-color: inherit;
+    --body-color: inherit;
+    --color-black: inherit;
+    --color-snow: inherit;
+    --color-yellow: inherit;
   }
 
   .main-page {

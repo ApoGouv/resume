@@ -121,6 +121,17 @@
   box-shadow: 0px -6px 10px 0px var(--resume-bg-color-alt, #f7f9fb);
 }
 
+/* Expanded View is app-only: never print the sticky profile (see Resume.css print styles) */
+@media print {
+  body.expanded-view #profile.sticky {
+    position: static;
+  }
+
+  body.expanded-view #profile.sticky:before {
+    content: none;
+  }
+}
+
 /* Media query for mobile screens */
 @media screen and (max-width: 767.99px) {
   #profile .profile__contacts-wrapper > .profile__contact,

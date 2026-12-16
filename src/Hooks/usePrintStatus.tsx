@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { flushSync } from 'react-dom';
 
 type PrintCallbacks = {
   onBeforePrint?: () => void;
@@ -21,8 +22,12 @@ const usePrintStatus = ({ onBeforePrint, onAfterPrint }: PrintCallbacks = {}) =>
 
       const handleBeforePrint = () => {
         // console.log('Before print');
-        setIsPrinting(true);
-        onBeforePrint?.();
+        // The browser lays out the print right after 'beforeprint'. flushSync makes React
+        // apply these updates now (not a moment later), so the print uses the new state.
+        flushSync(() => {
+          setIsPrinting(true);
+          onBeforePrint?.();
+        });
       };
 
       const handleAfterPrint = () => {
@@ -51,8 +56,10 @@ const usePrintStatus = ({ onBeforePrint, onAfterPrint }: PrintCallbacks = {}) =>
       };
     }
 
-    // This ensures the effect runs only once when the component mounts.
-    // onBeforePrint or onAfterPrint changes will not cause the listeners to be re-added.
+    // Without callbacks (how the app uses it) this effect runs once. Callbacks that change on
+    // every render (e.g. inline functions) make it remove and re-add the listeners each time.
+    // Limitation: if the browser never fires 'afterprint', isPrinting stays true until the
+    // next print or a reload. No other browser event reliably means "the print dialog closed".
 
   }, [onAfterPrint, onBeforePrint]);
 

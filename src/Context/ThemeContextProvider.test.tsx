@@ -14,8 +14,12 @@ import useExpandedView from '@/Hooks/useExpandedView';
 // real ThemeProvider around it, exactly like the app does. `result.current` always holds
 // the hook's latest return value.
 //
-// `act(...)` tells React to finish all updates (state changes and effects) before the test
-// continues, so we only check the final, settled result.
+// `renderHook` and `act(...)` let React finish all updates (state changes and effects)
+// before the test continues, so we check the final, settled result: the context values
+// after the saved preferences have been restored.
+
+// Reads both preferences from the context at once.
+const usePreferences = () => ({ ...useDarkMode(), ...useExpandedView() });
 
 beforeEach(() => {
   // Every test starts as a first-time visitor with nothing saved.
@@ -27,6 +31,54 @@ afterEach(() => {
   cleanup();
 });
 
+describe('ThemeProvider: start-up', () => {
+  it('renders the first time with dark mode off, then applies the saved dark mode', () => {
+    // Arrange: a returning visitor who chose dark mode last time
+    localStorage.setItem('darkMode', 'true');
+    const darkModeOnEachRender: boolean[] = [];
+
+    // Act: record the value on every render
+    renderHook(
+      () => {
+        const { darkMode } = useDarkMode();
+        darkModeOnEachRender.push(darkMode);
+      },
+      { wrapper: ThemeProvider }
+    );
+
+    // Assert: the first render uses the default (so a server render and the browser's
+    // first render produce the same page); the last render shows the saved choice.
+    expect(darkModeOnEachRender[0]).toBe(false);
+    expect(darkModeOnEachRender[darkModeOnEachRender.length - 1]).toBe(true);
+  });
+
+  it('does not overwrite saved preferences on start-up', () => {
+    // Arrange
+    localStorage.setItem('darkMode', 'true');
+    localStorage.setItem('expandedView', 'false');
+
+    // Act
+    const { result } = renderHook(usePreferences, { wrapper: ThemeProvider });
+
+    // Assert: the context shows the saved values, and they are still saved
+    expect(result.current.darkMode).toBe(true);
+    expect(result.current.expandedView).toBe(false);
+    expect(localStorage.getItem('darkMode')).toBe('true');
+    expect(localStorage.getItem('expandedView')).toBe('false');
+  });
+
+  it('removes the old saved locale', () => {
+    // Arrange: older versions saved the language; it now comes from the URL only
+    localStorage.setItem('appLocale', 'en-US');
+
+    // Act
+    renderHook(usePreferences, { wrapper: ThemeProvider });
+
+    // Assert
+    expect(localStorage.getItem('appLocale')).toBeNull();
+  });
+});
+
 describe('ThemeProvider: dark mode', () => {
   it('starts with dark mode off when nothing is saved', () => {
     const { result } = renderHook(() => useDarkMode(), {
@@ -34,6 +86,7 @@ describe('ThemeProvider: dark mode', () => {
     });
 
     expect(result.current.darkMode).toBe(false);
+    expect(localStorage.getItem('darkMode')).toBe('false');
   });
 
   it('turns dark mode on when it was saved as on', () => {
@@ -47,6 +100,7 @@ describe('ThemeProvider: dark mode', () => {
 
     // Assert
     expect(result.current.darkMode).toBe(true);
+    expect(localStorage.getItem('darkMode')).toBe('true');
   });
 
   it('saves dark mode as on after it is toggled', () => {
@@ -61,6 +115,7 @@ describe('ThemeProvider: dark mode', () => {
     });
 
     // Assert
+    expect(result.current.darkMode).toBe(true);
     expect(localStorage.getItem('darkMode')).toBe('true');
   });
 });
@@ -72,6 +127,7 @@ describe('ThemeProvider: Expanded View', () => {
     });
 
     expect(result.current.expandedView).toBe(false);
+    expect(localStorage.getItem('expandedView')).toBe('false');
   });
 
   it('turns Expanded View on when it was saved as on', () => {
@@ -85,6 +141,7 @@ describe('ThemeProvider: Expanded View', () => {
 
     // Assert
     expect(result.current.expandedView).toBe(true);
+    expect(localStorage.getItem('expandedView')).toBe('true');
   });
 
   it('saves Expanded View as on after it is toggled', () => {
@@ -99,6 +156,7 @@ describe('ThemeProvider: Expanded View', () => {
     });
 
     // Assert
+    expect(result.current.expandedView).toBe(true);
     expect(localStorage.getItem('expandedView')).toBe('true');
   });
 });

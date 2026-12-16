@@ -1,47 +1,47 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
+/**
+ * Returns whether a CSS media query matches, and updates when that changes.
+ *
+ * It uses React's `useSyncExternalStore`, which reads a value that lives outside React
+ * (here: the browser's media-query state) and re-renders when it changes. Unlike reading
+ * `window.matchMedia` during render, this is safe on a server without `window`:
+ * there React uses the server snapshot, `false`. For this app's `max-width` queries
+ * `false` means the desktop layout; on a mobile browser the real value takes over after
+ * the first client render (or after hydration).
+ */
 function useMediaQuery(query: string): boolean {
-  const getMatches = (queryToMatch: string): boolean => {
-    return window.matchMedia(queryToMatch).matches;
-  };
-
-  const [matches, setMatches] = useState<boolean>(getMatches(query));
-
-  useEffect(() => {
-    const matchQueryList = window.matchMedia(query);
-
-    // Function to update matches based on media query match on change event
-    function handleMediaQueryChange() {
-      setMatches(getMatches(query));
-    }
-
-    // Triggered at the first client-side load and if query changes
-    handleMediaQueryChange();
-
-    // Watch for updates
-    try {
-      matchQueryList.addEventListener('change', handleMediaQueryChange);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (e) {
-      // Backwards compatibility for old browsers
-      matchQueryList.addListener(handleMediaQueryChange);
-    }
-
-    // Cleanup function
-    return () => {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const mediaQueryList = window.matchMedia(query);
       try {
-        matchQueryList.removeEventListener('change', handleMediaQueryChange);
+        mediaQueryList.addEventListener('change', onChange);
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (e) {
         // Backwards compatibility for old browsers
-        matchQueryList.removeListener(handleMediaQueryChange);
+        mediaQueryList.addListener(onChange);
       }
-    };
-    // Empty dependency array ensures the effect runs only once after initial render.
-    // With query it will run whenever it changes.
-  }, [query]);
 
-  return matches;
+      return () => {
+        try {
+          mediaQueryList.removeEventListener('change', onChange);
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (e) {
+          // Backwards compatibility for old browsers
+          mediaQueryList.removeListener(onChange);
+        }
+      };
+    },
+    [query]
+  );
+
+  // Client snapshot: the current answer from the browser.
+  const getSnapshot = () => window.matchMedia(query).matches;
+
+  // Server snapshot: no browser, so assume the desktop layout.
+  const getServerSnapshot = () => false;
+
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
 export default useMediaQuery;

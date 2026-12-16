@@ -1,5 +1,6 @@
 // Browser smoke test: loads the real app in Chromium and checks that each
-// HashRouter route renders, uses the right locale, and loads without errors.
+// HashRouter route renders, uses the right locale, and loads without errors,
+// and that printing with Expanded View or dark mode on still gives the compact, light résumé.
 //
 // It starts its own Vite dev server on PORT (failing if the port is busy),
 // so it never uses or stops another server. Run with: npm run test:browser
@@ -16,7 +17,7 @@ const PORT = 4599;
 const routes = [
   { name: 'Greek résumé', hash: '', showsResume: true, locale: 'el-GR', lang: 'el' },
   { name: 'English résumé', hash: '#/en', showsResume: true, locale: 'en-US', lang: 'en' },
-  // Unknown routes show the 404 page, in Greek because the path does not start with /en.
+  // Unknown routes show the 404 page, in Greek because the path is not /en or /en/....
   { name: 'Unknown route', hash: '#/no-such-route', showsResume: false, lang: 'el' },
 ];
 
@@ -82,6 +83,111 @@ async function checkRoute(browser, baseUrl, route) {
   }
 }
 
+// Expanded View and dark mode are app-only: printing must show the compact, light résumé
+// even while the `expanded-view` or `dark-mode` class is still on <body> (e.g. Ctrl+P
+// before React has re-rendered). `emulateMedia({ media: 'print' })` applies the print CSS
+// *without* firing 'beforeprint', so the app never removes those classes: only the print
+// CSS can make the output compact and light.
+//
+// What this does NOT prove: emulateMedia keeps the browser window's size and does not
+// split the page into sheets, so it cannot show that a real print or PDF is one page.
+async function checkPrintIsCompact(browser, baseUrl, route) {
+  // Opens the route with the given preferences saved, and returns what the résumé looks
+  // like on screen and with the print CSS applied.
+  async function readResume({ expandedView = false, darkMode = false }) {
+    const context = await browser.newContext();
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(
+        ([expanded, dark]) => {
+          localStorage.setItem('expandedView', expanded);
+          localStorage.setItem('darkMode', dark);
+        },
+        [String(expandedView), String(darkMode)]
+      );
+      await page.goto(baseUrl + route.hash);
+      // Wait until the saved preferences are applied as body classes.
+      await page.waitForFunction(
+        ([expanded, dark]) => document.querySelector('[data-rs-id="rs-resume"]') !== null &&
+          document.body.classList.contains('expanded-view') === expanded &&
+          document.body.classList.contains('dark-mode') === dark,
+        [expandedView, darkMode]
+      );
+      const resume = page.locator(RESUME);
+      // innerText leaves out hidden (display: none) elements, so it is the visible text.
+      const screenText = await resume.innerText();
+
+      await page.emulateMedia({ media: 'print' });
+      return {
+        screenText,
+        bodyClasses: await page.evaluate(() => [...document.body.classList].sort().join(' ')),
+        printText: await resume.innerText(),
+        printBox: await resume.boundingBox(),
+        // The résumé clips anything outside its A4 box (overflow: hidden), and innerText
+        // still includes clipped text. So check that the content really fits: the content of
+        // the résumé and of each column must end above the résumé's bottom edge, and left of
+        // its own right edge (so the left column cannot spill into the right one).
+        // scrollHeight/scrollWidth measure the content, including any part that is clipped.
+        fit: await resume.evaluate((element) => {
+          const resumeBottom = element.getBoundingClientRect().bottom;
+          return [element, ...element.querySelectorAll(':scope > .resume__left, :scope > .resume__right')]
+            .map((part) => {
+              const partBox = part.getBoundingClientRect();
+              return {
+                name: part.className,
+                contentBottom: partBox.top + part.scrollHeight,
+                contentRight: partBox.left + part.scrollWidth,
+                boxBottom: resumeBottom,
+                boxRight: partBox.right,
+              };
+            });
+        }),
+        // The colours of the page and of every résumé element. CSS colour transitions are
+        // finished first, so these are the final print colours, not values mid-transition.
+        printColors: await page.evaluate((selector) => {
+          document.getAnimations().forEach((animation) => animation.finish());
+          const elements = [document.body, ...document.querySelectorAll(`${selector}, ${selector} *`)];
+          return elements.map((el) => {
+            const style = getComputedStyle(el);
+            return `${style.color} ${style.backgroundColor} ${style.borderColor}`;
+          });
+        }, RESUME),
+      };
+    } finally {
+      await context.close();
+    }
+  }
+
+  const compact = await readResume({});
+  const expanded = await readResume({ expandedView: true });
+  const dark = await readResume({ darkMode: true });
+
+  // The checks are only meaningful if Expanded View really shows more on screen, and the
+  // body classes are still present while the print CSS applies.
+  assert.notEqual(expanded.screenText, compact.screenText, 'Expanded View should show extra content on screen');
+  assert.equal(expanded.bodyClasses, 'expanded-view', 'expected the expanded-view class to remain during emulated print');
+  assert.equal(dark.bodyClasses, 'dark-mode', 'expected the dark-mode class to remain during emulated print');
+
+  // Printing shows exactly the compact résumé shown on screen, whatever the preferences.
+  assert.equal(compact.printText, compact.screenText, 'printed text should equal the compact résumé on screen');
+  assert.equal(expanded.printText, compact.printText, 'printed text with Expanded View on should equal the compact print');
+  assert.equal(dark.printText, compact.printText, 'printed text with dark mode on should equal the compact print');
+
+  // With dark mode on, every printed colour equals the light print.
+  assert.deepEqual(dark.printColors, compact.printColors, 'print colours with dark mode on should equal the light print');
+
+  for (const [name, result] of [['compact', compact], ['expanded', expanded], ['dark', dark]]) {
+    // The résumé box is 210 mm × 297 mm at 96 dpi (the size of an A4 sheet)…
+    assert.ok(Math.abs(result.printBox.width - 793.7) < 1, `${name} print width ${result.printBox.width}`);
+    assert.ok(Math.abs(result.printBox.height - 1122.52) < 1, `${name} print height ${result.printBox.height}`);
+    // …and nothing in it is clipped (0.5 px allows for sub-pixel rounding).
+    for (const part of result.fit) {
+      assert.ok(part.contentBottom <= part.boxBottom + 0.5, `${name}: "${part.name}" content ends below the A4 box (${part.contentBottom} > ${part.boxBottom})`);
+      assert.ok(part.contentRight <= part.boxRight + 0.5, `${name}: "${part.name}" content ends past its right edge (${part.contentRight} > ${part.boxRight})`);
+    }
+  }
+}
+
 let server;
 let browser;
 let failures = 0;
@@ -105,6 +211,17 @@ try {
     } catch (error) {
       failures += 1;
       console.error(`FAIL  ${route.name}  (${baseUrl}${route.hash})`);
+      console.error(error);
+    }
+  }
+
+  for (const route of routes.filter((r) => r.showsResume)) {
+    try {
+      await checkPrintIsCompact(browser, baseUrl, route);
+      console.log(`PASS  ${route.name} prints compact and light with Expanded View / dark mode on  (${baseUrl}${route.hash})`);
+    } catch (error) {
+      failures += 1;
+      console.error(`FAIL  ${route.name} prints compact and light with Expanded View / dark mode on  (${baseUrl}${route.hash})`);
       console.error(error);
     }
   }

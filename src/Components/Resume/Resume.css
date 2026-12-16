@@ -212,8 +212,27 @@
   .expanded-view .resume.resume-A4 {
     width: 793.7007874px; /* ~ 210mm */
     height: 1122.519685px; /* ~ 297mm */
+    overflow: hidden;
   }
 
+  /**
+   * Expanded View is app-only. The `expanded-view` body class can still be present when
+   * the browser lays out the print (e.g. Ctrl+P before React has re-rendered), so these
+   * rules (with the `.resume-A4` rule above and the sticky-profile rules in Profile.css)
+   * undo every Expanded View screen rule in print. `body.expanded-view …` is more specific
+   * than the `.expanded-view …` screen rules, so it wins regardless of order; the
+   * `.resume-A4` rule above has the same specificity as its screen rule and wins because
+   * it comes later in this file.
+   */
+  body.expanded-view .only-on-expanded {
+    display: none !important;
+  }
+
+  body.expanded-view .resume__right {
+    padding-bottom: 0;
+  }
+
+  body.expanded-view .resume .workExp__work-projects,
   .printing-mode.expanded-view .resume .workExp__work-projects,
   .printing-mode .resume .workExp__work-projects,
   .resume .workExp__work-projects {

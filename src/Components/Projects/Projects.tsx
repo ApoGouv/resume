@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import useExpandedView from '@/Hooks/useExpandedView';
 import { printUrl } from '@/Utils/strings';
 import { HIDE_UNLESS_EXPANDED, TECHNOLOGY_DISPLAY_LIMIT} from '@/constants';
 import '@/Components/Projects/Projects.css';
@@ -25,8 +24,6 @@ export type ProjectsProps = {
 };
 
 function Projects({ projectsData }: ProjectsProps) {
-  const { expandedView } = useExpandedView();
-
   const filteredProjects = useMemo(() => {
     if (projectsData.isHidden) {
       return [];
@@ -45,21 +42,21 @@ function Projects({ projectsData }: ProjectsProps) {
         {filteredProjects.map((project, index) => {
           const keyProject = `project-${index}`;
 
-          // Apply truncation only if the project's truncateTechnologies is true and not in expanded view
-          const displayedTechnologies =
-            expandedView || !project.truncateTechnologies
-              ? project.technologies
-              : project.technologies.slice(0, TECHNOLOGY_DISPLAY_LIMIT);
-
           return (
             <div className="project__entry" key={keyProject}>
               <div className="project__content">
                 <h3 className="project__name">{project.name}</h3>
                 <ul className="project__technologies">
-                  {displayedTechnologies.map((tech, techIndex) => (
+                  {/* All technologies are rendered. When truncateTechnologies is set, those past
+                      the limit are Expanded View content, hidden by CSS (also in print). */}
+                  {project.technologies.map((tech, techIndex) => (
                     <li
                       key={`tech-${techIndex}`}
-                      className="project__tech-item"
+                      className={`project__tech-item${
+                        project.truncateTechnologies && techIndex >= TECHNOLOGY_DISPLAY_LIMIT
+                          ? ` ${HIDE_UNLESS_EXPANDED}`
+                          : ''
+                      }`}
                     >
                       {tech}
                     </li>

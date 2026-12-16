@@ -1,5 +1,5 @@
 // Pages/ResumePage/ResumePage.tsx
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Menu from '@/Components/Menu/Menu';
 import Resume from '@/Components/Resume/Resume';
@@ -7,7 +7,7 @@ import Error404Page from '@/Pages/Error404Page/Error404Page';
 
 import { displayTypeTypes } from '@/Components/Certificates/Certificates';
 
-import { EL_LOCALE, EN_LOCALE, APP_IN_DEV_MODE, APP_BASE_URL, APP_PROD_HOST } from '@/constants';
+import { EN_LOCALE, APP_IN_DEV_MODE, APP_BASE_URL, APP_PROD_HOST } from '@/constants';
 import { replacePlaceholderWithYearDifference } from '@/Utils/dates';
 
 import useLocale from '@/Hooks/useLocale';
@@ -15,6 +15,7 @@ import useExpandedView from '@/Hooks/useExpandedView';
 import useDarkMode from '@/Hooks/useDarkMode';
 import usePrintStatus from '@/Hooks/usePrintStatus';
 import useBodyClassManager from '@/Hooks/useBodyClassManager';
+import useRenderDate from '@/Hooks/useRenderDate';
 
 import userDataElGR from '@/Data/Data_el-GR.json';
 import userDataEnUS from '@/Data/Data_en-US.json';
@@ -55,40 +56,26 @@ const sanitizedUserDataElGR = {
 };
 
 function ResumePage() {
-  const { appLocale, setLocale } = useLocale();
-  const { expandedView, toggleExpandedView } = useExpandedView();
+  // The locale is derived from the route, so the first render already uses the right data.
+  const { appLocale } = useLocale();
+  const { expandedView } = useExpandedView();
   const { darkMode } = useDarkMode();
+  const renderDate = useRenderDate();
   const location = useLocation();
-  
-  const [state, setState] = useState(
-    appLocale === EN_LOCALE ? sanitizedUserDataEnUS : sanitizedUserDataElGR
-  );
+
+  const state =
+    appLocale === EN_LOCALE ? sanitizedUserDataEnUS : sanitizedUserDataElGR;
 
   // const isPrinting = usePrintStatus();
 
-  // Track previous expandedView state
-  const [wasExpandedView, setWasExpandedView] = useState(expandedView);
-
-  const isPrinting = usePrintStatus({
-    onBeforePrint: () => {
-      if (expandedView) {
-        setWasExpandedView(true);
-        toggleExpandedView(); // Disable expanded view before print
-      }
-    },
-    onAfterPrint: () => {
-      if (wasExpandedView) {
-        toggleExpandedView(); // Restore expanded view after print
-        setWasExpandedView(false);
-      }
-    },
-  });
+  // Expanded View is app-only. Printing does not change the visitor's Expanded View
+  // preference (so a print can never overwrite what they saved): while `isPrinting` is true,
+  // useBodyClassManager leaves the `expanded-view` class off <body>, and when printing ends
+  // the class comes back by itself. The print CSS also hides Expanded View content, even
+  // if the class is still there.
+  const isPrinting = usePrintStatus();
 
   useEffect(() => {
-    // Determine the initial locale based on the URL
-    const localeFromUrl = location.pathname.startsWith('/en') ? EN_LOCALE : EL_LOCALE;
-    setLocale(localeFromUrl);
-
     // Normalize the pathname by ensuring it ends with a trailing slash
     const normalizedPathname = window.location.pathname.endsWith('/')
       ? window.location.pathname
@@ -100,20 +87,13 @@ function ResumePage() {
       // Clean the URL and redirect to the 404 page if both conditions are met
       window.location.replace("/resume/#/404");
     }
-  }, [location, setLocale]);
+  }, [location]);
 
 
   useEffect(() => {
     // Set the document language attribute
     const language = appLocale.split('-')[0];  // Get the first part (e.g., "en" or "el")
     document.documentElement.setAttribute('lang', language);
-
-    // Update state when appLocale changes
-    if (appLocale === EN_LOCALE) {
-      setState(sanitizedUserDataEnUS);
-    } else {
-      setState(sanitizedUserDataElGR);
-    }
   }, [appLocale]);
 
   // Manage body classes
@@ -136,6 +116,7 @@ function ResumePage() {
   const metaDescription = replacePlaceholderWithYearDifference(
     profile.bio,
     profile.overallExperienceStartDate,
+    renderDate,
     appLocale
   );
 

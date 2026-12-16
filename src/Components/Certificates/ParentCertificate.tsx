@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import useLocale from '@/Hooks/useLocale';
+import useRenderDate from '@/Hooks/useRenderDate';
 import { getDateFormatIntl, dateFormatOptions } from '@/Utils/dates';
 import { printUrl } from '@/Utils/strings';
 import { CertificateDetailsType } from '@/Components/Certificates/Certificates';
@@ -10,6 +11,7 @@ type ParentCertificateProps = {
 
 function ParentCertificate({ certificate }: ParentCertificateProps) {
   const { appLocale } = useLocale();
+  const renderDate = useRenderDate();
 
   // Memoize formatted dates to avoid recalculating on every render
   const issuedOn = useMemo(() => {
@@ -24,14 +26,16 @@ function ParentCertificate({ certificate }: ParentCertificateProps) {
 
   const currentDate = useMemo(() => {
     if (certificate.valid.showCurrent) {
+      // The render date is an ISO date-only string, so it is formatted in UTC
+      // and shows the same year in every time zone.
       return getDateFormatIntl(
-        new Date(),
+        renderDate,
         dateFormatOptions.year,
         appLocale
       );
     }
     return null;
-  }, [certificate.valid.showCurrent, appLocale]);
+  }, [certificate.valid.showCurrent, renderDate, appLocale]);
 
   const linkUrl = useMemo(() => {
     return certificate.link ? printUrl(certificate.link) : null;

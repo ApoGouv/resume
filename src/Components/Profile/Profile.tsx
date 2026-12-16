@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import useLocale from '@/Hooks/useLocale';
 import useExpandedView from '@/Hooks/useExpandedView';
 import useMediaQuery from '@/Hooks/useMediaQuery';
+import useRenderDate from '@/Hooks/useRenderDate';
 import { replacePlaceholderWithYearDifference } from '@/Utils/dates';
 import { printUrl, sanitizeIntlPhoneNumber, formatIntlPhoneNumber } from '@/Utils/strings';
 import {
@@ -58,6 +59,7 @@ export type ProfileProps = {
 function Profile({ profileData }: ProfileProps) {
   const { appLocale } = useLocale();
   const { expandedView } = useExpandedView();
+  const renderDate = useRenderDate();
   const isNotMobile = useMediaQuery(`only screen and (min-width: 768px)`);
 
   const [isScrollUnderLeftSections, setIsScrollUnderLeftSections] =
@@ -112,9 +114,10 @@ function Profile({ profileData }: ProfileProps) {
     return replacePlaceholderWithYearDifference(
       profileData.bio,
       profileData.overallExperienceStartDate,
+      renderDate,
       appLocale
     );
-  }, [profileData.bio, profileData.overallExperienceStartDate, appLocale]);
+  }, [profileData.bio, profileData.overallExperienceStartDate, renderDate, appLocale]);
 
   // Contact Component
   const Contact = ({ contact }: { contact: ContactType }) => {

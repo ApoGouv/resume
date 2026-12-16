@@ -1,5 +1,5 @@
 // Hooks/useBodyClassManager.ts
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 /**
  * Helper function to add or remove a class from the body element based on a condition.
@@ -28,7 +28,9 @@ const useBodyClassManager = (
   expandedView: boolean,
   isPrinting: boolean
 ) => {
-  useEffect(() => {
+  // A layout effect applies the classes before the browser paints, so restored
+  // preferences (dark mode, Expanded View) never show a frame without their classes.
+  useLayoutEffect(() => {
     const { body } = document;
 
     // Handle dark mode change

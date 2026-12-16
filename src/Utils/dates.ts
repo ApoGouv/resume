@@ -67,9 +67,34 @@ export const calculateYearsDiff = (
 };
 
 /**
+ * ISO date-only strings (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`). JavaScript parses these as
+ * UTC midnight, so they must also be read in UTC to get the same calendar date
+ * in every time zone.
+ */
+const ISO_DATE_ONLY_PATTERN = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
+
+/**
+ * Reads the calendar year and month (0-11) of a date value.
+ * ISO date-only strings are read in UTC (the calendar date that was written);
+ * Date objects and other values are read in local time, as before.
+ */
+const getCalendarYearAndMonth = (
+  value: Date | string | number,
+  date: Date
+): { year: number; month: number } => {
+  const isDateOnly =
+    typeof value === 'string' && ISO_DATE_ONLY_PATTERN.test(value);
+  return isDateOnly
+    ? { year: date.getUTCFullYear(), month: date.getUTCMonth() }
+    : { year: date.getFullYear(), month: date.getMonth() };
+};
+
+/**
  * Calculates the difference in months between two dates.
  * This function returns the number of months between the initial and final dates.
  * If the final date is before the initial date, it returns 0.
+ * ISO date-only strings (e.g. "2017-08-01") are compared by their calendar date in any
+ * time zone; Date objects and numbers use the local calendar.
  * @param {Date | string | number} dateInitial - The initial date.
  * @param {Date | string | number} [dateFinal=new Date()] - The final date. Defaults to the current date.
  * @returns {number} The difference in months between the two dates.
@@ -94,13 +119,14 @@ export const dateDifferenceInMonths = (
     return 0; // Return 0 if either date is invalid
   }
 
+  const initial = getCalendarYearAndMonth(dateInitial, initialDate);
+  const final = getCalendarYearAndMonth(dateFinal, finalDate);
+
   // Calculate the difference in years
-  const yearDifference: number =
-    finalDate.getFullYear() - initialDate.getFullYear();
+  const yearDifference: number = final.year - initial.year;
 
   // Calculate the difference in months
-  const monthsDifference: number =
-    finalDate.getMonth() - initialDate.getMonth();
+  const monthsDifference: number = final.month - initial.month;
 
   // Total months difference
   const totalMonthsDifference: number = yearDifference * 12 + monthsDifference;
@@ -137,8 +163,22 @@ export const dateDifferenceInYears = (
     return 0; // Return 0 if either date is invalid
   }
 
-  // Calculate the difference in years by dividing the difference in months by 12
-  return dateDifferenceInMonths(initialDate, finalDate) / 12;
+  // Calculate the difference in years by dividing the difference in months by 12.
+  // Pass the original values on, so ISO date-only strings are still recognised as such.
+  return dateDifferenceInMonths(dateInitial, dateFinal) / 12;
+};
+
+/**
+ * Returns the local calendar date of a Date as an ISO date-only string (`YYYY-MM-DD`),
+ * e.g. 31 December 2026 at 23:30 in New York → "2026-12-31".
+ * @param {Date} date - The date to convert.
+ * @returns {string} The local calendar date.
+ */
+export const toIsoDateString = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 };
 
 /**
@@ -159,10 +199,11 @@ export const formatNumber = (
 
 /**
  * Replaces a placeholder in the provided text with the calculated year difference
- * between the provided start date and the current date.
+ * between the provided start date and the given "now" date (the app's render date).
  *
  * @param {string} text - The text containing the placeholder.
  * @param {string} startDate - The start date in 'YYYY-MM-DD' format.
+ * @param {string} now - The date to count up to, in 'YYYY-MM-DD' format.
  * @param {string} [appLocale= DEFAULT_LOCALE] - The locale to format the number.
  * @param {string} [placeholderName='__YEARS_OF_EXPERIENCE__'] - The placeholder name to search for.
  * @param {"up" | "down"} [roundingMode="down"] - Determines whether to round up or down.
@@ -171,12 +212,13 @@ export const formatNumber = (
 export const replacePlaceholderWithYearDifference = (
   text: string,
   startDate: string,
+  now: string,
   appLocale: string = DEFAULT_LOCALE,
   placeholderName: string = EXP_YEARS_PLACEHOLDER,
   displayRawDiff = false,
   roundingMode: 'up' | 'down' = 'down'
 ): string => {
-  const yearDifference = dateDifferenceInYears(startDate);
+  const yearDifference = dateDifferenceInYears(startDate, now);
 
   const formattedYearDifference = displayRawDiff
     ? formatNumber(yearDifference, appLocale)
@@ -205,13 +247,6 @@ export const dateFormatOptions: Record<string, Intl.DateTimeFormatOptions> = {
   monthYear: { month: 'short', year: 'numeric' },
   dayMonthYear: { month: 'short', year: 'numeric', day: '2-digit' },
 };
-
-/**
- * ISO date-only strings (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`). JavaScript parses these as
- * UTC midnight, so they must also be formatted in UTC to show the same calendar date
- * in every time zone.
- */
-const ISO_DATE_ONLY_PATTERN = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
 
 /**
  * @name getDateFormatIntl

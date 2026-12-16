@@ -3,6 +3,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import useMediaQuery from '@/Hooks/useMediaQuery';
 
 // useMediaQuery asks the browser whether a CSS media query (such as a screen width) matches,
@@ -80,5 +82,18 @@ describe('useMediaQuery', () => {
 
     // Assert
     expect(result.current).toBe(true);
+  });
+
+  it('returns false (the desktop layout) when rendered on the server', () => {
+    // Arrange: remove the fake, so calling `window.matchMedia` would throw
+    vi.unstubAllGlobals();
+    // A tiny component that prints the hook's value
+    const ShowMatches = () => String(useMediaQuery(MOBILE_QUERY));
+
+    // Act: render to HTML the way a server does (no effects, no browser APIs)
+    const html = renderToString(createElement(ShowMatches));
+
+    // Assert
+    expect(html).toBe('false');
   });
 });

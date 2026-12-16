@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dateFormatOptions, getDateFormatIntl } from '@/Utils/dates';
+import {
+  dateDifferenceInMonths,
+  dateFormatOptions,
+  getDateFormatIntl,
+  replacePlaceholderWithYearDifference,
+  toIsoDateString,
+} from '@/Utils/dates';
 
 // These tests protect the time-zone fixes for date formatting.
 //
@@ -91,5 +97,69 @@ describe('getDateFormatIntl', () => {
     );
 
     expect(result).toBe('Invalid Date');
+  });
+});
+
+describe('replacePlaceholderWithYearDifference', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  // The résumé's experience starts on "2017-08-01". Both dates are date-only texts,
+  // so the result must be the same in every time zone (a server and a visitor may be
+  // in different ones).
+  it.each(['Europe/Athens', 'UTC', 'America/New_York'])(
+    'counts 8 years on "2026-07-31" and 9 years on "2026-08-01" when the computer is in %s',
+    (timeZone) => {
+      // Arrange
+      vi.stubEnv('TZ', timeZone);
+      const text = '{{__YEARS_OF_EXPERIENCE__}} years';
+
+      // Act
+      const dayBefore = replacePlaceholderWithYearDifference(text, '2017-08-01', '2026-07-31');
+      const anniversary = replacePlaceholderWithYearDifference(text, '2017-08-01', '2026-08-01');
+
+      // Assert
+      expect(dayBefore).toBe('8 years');
+      expect(anniversary).toBe('9 years');
+    }
+  );
+});
+
+describe('dateDifferenceInMonths', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('uses the local calendar for Date objects', () => {
+    // Arrange: 31 Dec 2025 and 1 Jan 2026, both local dates on a computer in New York.
+    // In UTC both moments fall in January 2026, so reading them in UTC by mistake would give 0.
+    vi.stubEnv('TZ', 'America/New_York');
+    const newYearsEve = new Date(2025, 11, 31, 20, 0); // months count from 0: 11 = December
+    const newYearsDay = new Date(2026, 0, 1, 20, 0);
+
+    // Act
+    const result = dateDifferenceInMonths(newYearsEve, newYearsDay);
+
+    // Assert
+    expect(result).toBe(1);
+  });
+});
+
+describe('toIsoDateString', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('returns the local calendar date', () => {
+    // Arrange: 31 December 2026 at 23:30 in New York (already 1 January 2027 in UTC)
+    vi.stubEnv('TZ', 'America/New_York');
+    const lateOnNewYearsEve = new Date(2026, 11, 31, 23, 30);
+
+    // Act
+    const result = toIsoDateString(lateOnNewYearsEve);
+
+    // Assert
+    expect(result).toBe('2026-12-31');
   });
 });
